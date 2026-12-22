@@ -1,0 +1,4099 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#c25e3c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="המתכונים שלי" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>ספר המתכונים של אריאל</title>
+  <style>
+    /* =========================================
+       1. COLORS & BASE STYLING
+       ========================================= */
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f3ede4;
+      --text: #2a241f;
+      --muted: #6e645b;
+      --border: #e5ddd2;
+      --accent: #c25e3c;
+      --accent-dark: #a3492b;
+      --accent-soft: #faece6;
+      --green: #2f7a57;
+      --green-soft: #e6f4ed;
+      --danger: #b9382c;
+      --danger-soft: #fdeceb;
+      --sidebar-w: 270px;
+      --shadow: 0 2px 10px rgba(42, 36, 31, 0.06);
+      --shadow-lg: 0 18px 48px rgba(42, 36, 31, 0.2);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Heebo", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* =========================================
+       2. APP SHELL: FIXED RTL SIDEBAR + MAIN
+       ========================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: #fffdfb;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      overflow-y: auto;
+      z-index: 60;
+      transition: transform 0.22s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 6px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .brand-dot {
+      color: var(--accent);
+    }
+
+    .sidebar-close {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.25rem;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 10px 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: right;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-soft);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .nav-item-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nav-item-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-badge {
+      flex: 0 0 auto;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-item.active .nav-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .nav-badge.highlight {
+      background: var(--green);
+      color: #fff;
+    }
+
+    /* Expandable Category Accordion in Sidebar */
+    .category-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-chevron {
+      font-size: 0.72rem;
+      opacity: 0.65;
+      transition: transform 0.16s ease;
+      display: inline-block;
+      margin-left: 2px;
+    }
+
+    .nav-item.expanded .nav-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .nav-sublist {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      margin: 2px 12px 6px 0;
+      padding-right: 10px;
+      border-right: 2px solid var(--border);
+    }
+
+    .nav-sublist.open {
+      display: flex;
+    }
+
+    .nav-subitem {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: right;
+      line-height: 1.35;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-subitem:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-subitem.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .nav-subitem.custom::after {
+      content: " •";
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .sidebar-cta {
+      width: 100%;
+      margin-top: 6px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s ease;
+    }
+
+    .sidebar-cta:hover {
+      background: var(--accent-dark);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 23, 18, 0.45);
+      z-index: 50;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      margin-right: var(--sidebar-w);
+      min-width: 0;
+      padding: 22px 26px 48px;
+    }
+
+    .main-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-brand {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .recipe-count {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .search-row {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 44px 13px 42px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(194, 94, 60, 0.14);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    .clear-btn {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    /* =========================================
+       3. RECIPE CARD GRID
+       ========================================= */
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: right;
+      font-family: inherit;
+      color: inherit;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      border-color: #d6c5b3;
+      box-shadow: 0 8px 24px rgba(42, 36, 31, 0.1);
+    }
+
+    .recipe-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .card-badge {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card-badge.custom {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-green:hover {
+      opacity: 0.92;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #f4c6c2;
+    }
+
+    .btn-danger:hover {
+      background: #fad7d4;
+    }
+
+    /* =========================================
+       4. SHOPPING / TO-DO LIST VIEW
+       ========================================= */
+    .shopping-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .shopping-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .shopping-add-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .shopping-add-row input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .shopping-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .shopping-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .todo-item:hover {
+      border-color: var(--border);
+    }
+
+    .todo-item.done {
+      opacity: 0.62;
+    }
+
+    .todo-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .todo-content {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .todo-text {
+      font-size: 0.97rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .todo-source {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .todo-remove {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.2rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .todo-remove:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* =========================================
+       5. MODALS (Recipe Detail + Add Recipe)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 23, 18, 0.56);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--surface);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-header {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      background: #fffdfb;
+    }
+
+    .modal-title {
+      margin: 8px 0 0;
+      font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .modal-note {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .close-btn {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .modal-body {
+      padding: 20px 22px 26px;
+      overflow-y: auto;
+    }
+
+    .modal-section {
+      margin-bottom: 24px;
+    }
+
+    .modal-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .ingredient-group-title {
+      margin: 14px 0 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ingredient-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+
+    .ingredient-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--bg);
+      border-radius: 9px;
+      font-size: 0.95rem;
+    }
+
+    .add-ing-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent-dark);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .add-ing-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .add-ing-btn.added {
+      background: var(--green-soft);
+      border-color: #b4dfc9;
+      color: var(--green);
+    }
+
+    .steps-list {
+      margin: 0;
+      padding: 0 22px 0 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .steps-list li {
+      font-size: 0.96rem;
+      line-height: 1.62;
+      padding-right: 4px;
+    }
+
+    .steps-list li::marker {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .modal-footer-bar {
+      padding-top: 16px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Add Recipe Form */
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .form-field textarea {
+      resize: vertical;
+      min-height: 105px;
+      line-height: 1.5;
+    }
+
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .form-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* Microsoft To Do Sync Card */
+    .ms-sync-card {
+      background: #f6f9fc;
+      border: 1px solid #d5e2f0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .ms-sync-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ms-sync-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #1c4e80;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ms-status-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e9eef4;
+      color: #4b5c6e;
+    }
+
+    .ms-status-pill.connected {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .ms-sync-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .ms-sync-row input,
+    .ms-sync-row select {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      border: 1.5px solid #cbd8e6;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .ms-sync-row input:focus,
+    .ms-sync-row select:focus {
+      border-color: #2564cf;
+    }
+
+    .ms-help-text {
+      font-size: 0.8rem;
+      color: #4e5d6c;
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+
+    .ms-help-text code {
+      background: #e7eef6;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .ms-btn-blue {
+      background: #2564cf;
+      color: #fff;
+    }
+
+    .ms-btn-blue:hover {
+      background: #1d51aa;
+    }
+
+    .ms-btn-blue:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .ms-sync-feedback {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1c4e80;
+      display: none;
+    }
+
+    .ms-sync-feedback.error {
+      color: var(--danger);
+    }
+
+    .ms-sync-feedback.visible {
+      display: block;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #2a241f;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Android-style Bottom Navigation (mobile only) */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background: #fffdfb;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 55;
+      justify-content: space-around;
+      gap: 4px;
+    }
+
+    .bottom-nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    .bottom-badge {
+      position: absolute;
+      top: 2px;
+      left: 22%;
+      background: var(--green);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* =========================================
+       6. RESPONSIVE (TABLET & ANDROID PHONE)
+       ========================================= */
+    @media (max-width: 860px) {
+      .sidebar {
+        transform: translateX(100%);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-close {
+        display: inline-flex;
+      }
+
+      .main-area {
+        margin-right: 0;
+        padding: 16px 16px 86px;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .bottom-nav {
+        display: flex;
+      }
+
+      .toast {
+        bottom: 78px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .shopping-add-row {
+        flex-direction: column;
+      }
+      .modal-backdrop {
+        padding: 8px;
+      }
+      .modal-header,
+      .modal-body {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop for mobile drawer -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- FIXED RTL SIDEBAR MENU -->
+    <aside id="sidebar" class="sidebar" aria-label="תפריט ראשי">
+      <div class="sidebar-brand">
+        <h1 class="brand">ספר המתכונים של אריאל<span class="brand-dot">.</span></h1>
+        <button id="sidebarCloseBtn" class="sidebar-close" type="button" aria-label="סגור תפריט">×</button>
+      </div>
+
+      <div class="sidebar-section-label">תצוגה</div>
+      <nav class="nav-list" aria-label="ניווט אפליקציה">
+        <button id="navShoppingBtn" class="nav-item" type="button">
+          <span class="nav-item-label"><span>🛒</span><span class="nav-item-text">רשימת קניות</span></span>
+          <span id="shoppingCountBadge" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">קטגוריות מתכונים</div>
+      <nav id="categoryNav" class="nav-list" aria-label="קטגוריות"></nav>
+
+      <button id="openAddRecipeBtn" class="sidebar-cta" type="button">
+        <span>＋</span>
+        <span>הוסף מתכון חדש</span>
+      </button>
+
+      <div class="sidebar-footer">
+        המתכונים שאתה מוסיף ורשימת הקניות נשמרים אוטומטית בדפדפן שלך.
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <div class="main-inner">
+        <!-- Mobile Top Bar -->
+        <div class="mobile-topbar">
+          <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="פתח תפריט">☰</button>
+          <p class="mobile-brand">ספר המתכונים של אריאל<span class="brand-dot">.</span></p>
+          <button id="mobileAddBtn" class="btn btn-primary" type="button" style="padding: 7px 12px; font-size: 0.85rem;">＋ חדש</button>
+        </div>
+
+        <!-- VIEW 1: RECIPES -->
+        <section id="recipesView">
+          <div class="page-header">
+            <h2 id="pageTitle" class="page-title">כל המתכונים</h2>
+            <span id="recipeCount" class="recipe-count">52 מתכונים</span>
+          </div>
+
+          <div class="search-row">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="חיפוש לפי שם מתכון או מרכיב (למשל: עוף, עדשים, שוקולד)..."
+              aria-label="חיפוש מתכון"
+            />
+            <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="נקה חיפוש">×</button>
+          </div>
+
+          <div id="recipeGrid" class="recipe-grid"></div>
+          <div id="emptyState" class="empty-state" style="display: none;">
+            <p>לא נמצאו מתכונים התואמים לחיפוש שלך.</p>
+            <button id="resetFiltersBtn" class="btn btn-primary" type="button">הצג את כל המתכונים</button>
+          </div>
+        </section>
+
+        <!-- VIEW 2: SHOPPING / TO-DO LIST -->
+        <section id="shoppingView" style="display: none;">
+          <div class="page-header">
+            <h2 class="page-title">רשימת קניות (To-Do)</h2>
+            <span id="shoppingSummaryBadge" class="recipe-count">0 פריטים</span>
+          </div>
+
+          <div class="shopping-panel">
+            <!-- MICROSOFT TO DO DIRECT SYNC (OAuth 2.0 PKCE + Graph API) -->
+            <div class="ms-sync-card">
+              <div class="ms-sync-header">
+                <h3 class="ms-sync-title">🔗 סנכרון ישיר ל-Microsoft To Do (רשימה משותפת)</h3>
+                <span id="msStatusPill" class="ms-status-pill">לא מחובר</span>
+              </div>
+
+              <div id="msDisconnectedPane">
+                <div class="ms-sync-row">
+                  <input
+                    id="msClientIdInput"
+                    type="text"
+                    dir="ltr"
+                    placeholder="הדבק כאן Client ID מאפליקציית Microsoft Entra"
+                    aria-label="Microsoft Entra Client ID"
+                  />
+                  <button id="msConnectBtn" class="btn ms-btn-blue" type="button">התחבר ל-Microsoft</button>
+                </div>
+                <p class="ms-help-text">
+                  עובד לאחר העלאה ל-GitHub Pages עם Redirect URI:
+                  <code id="msRedirectUriText"></code>
+                  <button id="msCopyRedirectBtn" class="add-ing-btn" type="button" style="margin-right: 4px;">העתק כתובת</button>
+                </p>
+              </div>
+
+              <div id="msConnectedPane" style="display: none;">
+                <div class="ms-sync-row">
+                  <select id="msListSelect" aria-label="בחר רשימת To Do"></select>
+                  <button id="msSendBtn" class="btn ms-btn-blue" type="button">שלח הכל ל-To Do</button>
+                  <button id="msRefreshListsBtn" class="btn btn-secondary" type="button" style="padding: 8px 12px;">↻</button>
+                  <button id="msDisconnectBtn" class="btn btn-secondary" type="button" style="padding: 8px 12px;">התנתק</button>
+                </div>
+              </div>
+
+              <div id="msFeedback" class="ms-sync-feedback"></div>
+            </div>
+
+            <form id="addTodoForm" class="shopping-add-row">
+              <input
+                id="todoInput"
+                type="text"
+                placeholder="הוסף מצרך ידנית (למשל: 2 ליטר חלב, עגבניות שרי)..."
+                aria-label="מצרך חדש"
+              />
+              <button class="btn btn-primary" type="submit">＋ הוסף</button>
+            </form>
+
+            <div class="shopping-toolbar">
+              <span id="todoStatsText" style="font-size: 0.9rem; color: var(--muted); font-weight: 600;">
+                0 פריטים ממתינים לקנייה
+              </span>
+              <div class="shopping-actions">
+                <button id="copyListBtn" class="btn btn-green" type="button">📋 העתק שורות נקיות</button>
+                <button id="shareListBtn" class="btn btn-secondary" type="button">📤 שתף</button>
+                <button id="clearDoneBtn" class="btn btn-secondary" type="button">נקה מסומנים</button>
+                <button id="clearAllBtn" class="btn btn-danger" type="button">נקה הכל</button>
+              </div>
+            </div>
+
+            <ul id="todoList" class="todo-list"></ul>
+
+            <div id="shoppingEmpty" class="empty-state" style="margin-top: 8px;">
+              <p>רשימת הקניות ריקה כרגע. פתח מתכון ולחץ על מרכיבים כדי להוסיף אותם לכאן!</p>
+              <button id="goToRecipesBtn" class="btn btn-primary" type="button">עבור למתכונים</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MOBILE ANDROID-STYLE BOTTOM BAR -->
+  <nav class="bottom-nav" aria-label="ניווט תחתון">
+    <button id="bottomRecipesBtn" class="bottom-nav-btn active" type="button">
+      <span>📖</span>
+      <span>מתכונים</span>
+    </button>
+    <button id="bottomShoppingBtn" class="bottom-nav-btn" type="button">
+      <span>🛒</span>
+      <span>קניות</span>
+      <span id="bottomShoppingBadge" class="bottom-badge" style="display: none;">0</span>
+    </button>
+    <button id="bottomAddBtn" class="bottom-nav-btn" type="button">
+      <span>＋</span>
+      <span>הוסף מתכון</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: RECIPE DETAIL -->
+  <div id="recipeModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="card-badges">
+            <span id="modalBadge" class="card-badge"></span>
+            <span id="modalCustomBadge" class="card-badge custom" style="display: none;">מתכון שלך</span>
+          </div>
+          <h2 id="modalTitle" class="modal-title"></h2>
+          <p id="modalNote" class="modal-note" style="display: none;"></p>
+        </div>
+        <button id="closeRecipeModalBtn" class="close-btn" type="button" aria-label="סגור חלון">×</button>
+      </div>
+      <div class="modal-body">
+        <section class="modal-section">
+          <div class="section-head-row">
+            <h3 class="section-heading">מרכיבים</h3>
+            <button id="addAllIngredientsBtn" class="btn btn-green" type="button" style="padding: 7px 13px; font-size: 0.85rem;">
+              🛒 הוסף הכל לרשימת הקניות
+            </button>
+          </div>
+          <div id="modalIngredients"></div>
+        </section>
+
+        <section class="modal-section">
+          <h3 class="section-heading" style="margin-bottom: 12px;">אופן ההכנה</h3>
+          <ol id="modalInstructions" class="steps-list"></ol>
+        </section>
+
+        <div id="customRecipeFooter" class="modal-footer-bar" style="display: none;">
+          <span style="font-size: 0.85rem; color: var(--muted);">מתכון זה נוסף על ידך ונשמר במכשיר.</span>
+          <button id="deleteCustomRecipeBtn" class="btn btn-danger" type="button">🗑 מחק מתכון</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD NEW RECIPE -->
+  <div id="addRecipeBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addRecipeHeading">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-header">
+        <div>
+          <span class="card-badge custom">חדש</span>
+          <h2 id="addRecipeHeading" class="modal-title">הוספת מתכון חדש</h2>
+        </div>
+        <button id="closeAddModalBtn" class="close-btn" type="button" aria-label="סגור חלון">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="addRecipeForm" class="form-grid" novalidate>
+          <div id="addFormError" class="form-error"></div>
+
+          <div class="form-field">
+            <label for="newTitle">שם המתכון *</label>
+            <input id="newTitle" type="text" placeholder="למשל: פסטה רוזה ביתית" required />
+          </div>
+
+          <div class="form-field">
+            <label for="newCategory">קטגוריה *</label>
+            <select id="newCategory" required></select>
+          </div>
+
+          <div class="form-field">
+            <label for="newMeta">הערה קצרה / זמן הכנה / כמות (אופציונלי)</label>
+            <input id="newMeta" type="text" placeholder="למשל: 20 דקות עבודה · 4 מנות" />
+          </div>
+
+          <div class="form-field">
+            <label for="newIngredients">מרכיבים * (שורה לכל מרכיב)</label>
+            <textarea id="newIngredients" placeholder="1 חבילת פסטה&#10;2 כפות שמן זית&#10;3 שיני שום כתושות" required></textarea>
+            <div class="form-hint">כל שורה תהפוך לפריט נפרד שאפשר להוסיף לרשימת הקניות.</div>
+          </div>
+
+          <div class="form-field">
+            <label for="newInstructions">אופן ההכנה * (שורה לכל שלב)</label>
+            <textarea id="newInstructions" placeholder="מבשלים את הפסטה לפי הוראות היצרן.&#10;מכינים את הרוטב במחבת ומערבבים." required></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+            <button id="cancelAddRecipeBtn" class="btn btn-secondary" type="button">ביטול</button>
+            <button class="btn btn-primary" type="submit">שמור מתכון</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================
+       7. ORIGINAL 52 RECIPES + CATEGORIES
+       ========================================= */
+    const CATEGORIES = [
+      "מרקים חמים ומזינים",
+      "מנות ראשונות",
+      "מנות עיקריות חגיגיות",
+      "רטבים ותוספות",
+      "קינוחים ומתוקים"
+    ];
+
+    const RECIPES = [
+      // --- מרקים חמים ומזינים (5) ---
+      {
+        id: 1,
+        title: "מרק אפונה יבשה קטיפתי",
+        category: "מרקים חמים ומזינים",
+        ingredients: [
+          {
+            items: [
+              "1.5 כוסות אפונה יבשה",
+              "1 יחידה בצל לבן",
+              "2 שיני שום",
+              "1 יחידה בטטה בינונית",
+              "2 ליטר מים רותחים",
+              "1 כפית פפריקה מתוקה",
+              "½ כפית כורכום",
+              "1 כפית מלח",
+              "קורט פלפל שחור (לפי הטעם)"
+            ]
+          }
+        ],
+        instructions: [
+          "קולפים את הירקות. חותכים את הבצל לקוביות קטנות ואת הבטטה לקוביות גדולות.",
+          "בסיר עמוק, מחממים מעט שמן ומטגנים את הבצל עד להזהבה יפה.",
+          "מוסיפים לסיר את קוביות הבטטה, האפונה היבשה, התבלינים (פפריקה, כורכום, מלח ופלפל) ומערבבים קלות.",
+          "יוצקים את 2 ליטר המים הרותחים, מביאים לרתיחה, מנמיכים את האש ומבשלים כשהסיר מכוסה חלקית למשך כשעה, עד שהאפונה והבטטה רכות לחלוטין.",
+          "בעזרת כף מחוררת, מוציאים את רוב חלקי האפונה והבטטה לקערה נפרדת (או משאירים בסיר בזהירות) וטוחנים בעזרת בלנדר מוט לקבלת מרקם קטיפתי וחלק.",
+          "מחזירים את העיסה החלקה לסיר, מערבבים היטב עם הנוזלים, מביאים לרתיחה נוספת של דקה ומגישים חם."
+        ]
+      },
+      {
+        id: 2,
+        title: "מרק כרובית ואורז קל",
+        category: "מרקים חמים ומזינים",
+        ingredients: [
+          {
+            items: [
+              "⅓ ראש כרובית טרייה, מפורקת לפרחים קטנים",
+              "⅓ כוס אורז לבן שטוף",
+              "⅓ כוס אפונה גינה (אופציונלי)",
+              "1 יחידה גזר בינוני",
+              "1 יחידה בצל לבן",
+              "1 יחידה שורש פטרוזיליה",
+              "2 ענפי סלרי",
+              "חופן פטרוזיליה ושמיר טריים, קצוצים",
+              "מעט מיץ לימון טרי (לפי הטעם)",
+              "½ כף מלח"
+            ]
+          }
+        ],
+        instructions: [
+          "קולפים ומנקים את הבצל, הגזר ושורש הפטרוזיליה וקוצצים אותם דק. קוצצים דק גם את ענפי הסלרי.",
+          "בסיר מרק מחממים מעט שמן ומטגנים את הירקות הקצוצים (בצל, גזר, שורש פטרוזיליה וסלרי) במשך מספר דקות עד שהם מתחילים להתרכך.",
+          "מוסיפים לסיר כ-1.5 עד 2 ליטר מים רותחים ומביאים לרתיחה חזקה.",
+          "מוסיפים את פרחי הכרובית והאורז השטוף לסיר. בשלב זה ניתן להוסיף גם את האפונה ומיץ הלימון.",
+          "מבשלים על אש בינונית-נמוכה במשך 15–20 דקות, עד שהאורז והכרובית רכים לחלוטין.",
+          "מוסיפים את השמיר והפטרוזיליה הקצוצים ואת המלח, מבשלים כ-3 דקות נוספות ומכבים את האש."
+        ]
+      },
+      {
+        id: 3,
+        title: "מרק בריאות עם עדשים, שום וג'ינג'ר",
+        category: "מרקים חמים ומזינים",
+        ingredients: [
+          {
+            items: [
+              "250 גרם עדשים (ירוקות או חומות, שטופות)",
+              "4 יחידות עגבניות בשלות, חתוכות לקוביות קטנות",
+              "4 שיני שום, קצוצות דק מאוד",
+              "4 ס\"מ שורש ג'ינג'ר טרי, מגורר או קצוץ דק",
+              "1 יחידה בצל",
+              "1 יחידה גזר",
+              "1 יחידה שורש פטרוזיליה",
+              "1 יחידה שורש סלרי",
+              "½ יחידה לימון טרי (לסחיטה וגרידה)",
+              "½ כפית כמון טחון",
+              "½ כפית כורכום",
+              "1.5 כפיות מלח (או לפי הטעם)",
+              "2 ליטר מים רותחים"
+            ]
+          }
+        ],
+        instructions: [
+          "קולפים את הבצל, הגזר, שורש הפטרוזיליה ושורש הסלרי וחותכים אותם לחתיכות קטנות (מטבעות או קוביות).",
+          "בסיר מרק גדול מחממים שמן זית. כשהסיר חם, מוסיפים את הבצל, הגזר, השורשים והעדשים.",
+          "מערבבים ומאדים את הירקות והעדשים במשך מספר דקות עד שהם מתחילים להתייבש קלות ולקבל צריבה עדינה.",
+          "מוסיפים את 2 ליטר המים הרותחים ומביאים לרתיחה שנייה.",
+          "מוסיפים את קוביות העגבניות, הג'ינג'ר, השום, התבלינים (כמון, כורכום, מלח) וגרידת הלימון.",
+          "מכסים חלקית ומבשלים על אש בינונית-נמוכה במשך כחצי שעה, עד שהעדשים רכות לגמרי.",
+          "כ-3 דקות לפני סיום הבישול, סוחטים פנימה את מיץ הלימון, מערבבים ומגישים חם."
+        ]
+      },
+      {
+        id: 4,
+        title: "מרק ירקות עשיר עם קניידלך ביתיים",
+        category: "מרקים חמים ומזינים",
+        ingredients: [
+          {
+            section: "למרק",
+            items: [
+              "1 יחידה מכל סוג: גזר, קישוא, בצל, תפוח אדמה גדול, ענף סלרי, קולרבי, לפת",
+              "½ יחידה כרישה (חלק לבן)",
+              "300 גרם דלעת טרייה",
+              "⅓ יחידה פלפל ירוק חריף (אופציונלי)",
+              "2 כפות שמן זית",
+              "חופן כוסברה ושמיר קצוצים",
+              "1 כף שטוחה מלח",
+              "1 כפית חוואיג' למרק",
+              "½ כפית כורכום",
+              "מעט פלפל שחור טחון"
+            ]
+          },
+          {
+            section: "לקניידלך (כדורי מצה)",
+            items: [
+              "2 כוסות קמח מצה",
+              "1 כפית מלח & ¼ כפית פלפל שחור",
+              "2 כוסות מרק ירקות חם (מסונן מהסיר)",
+              "¼ כוס שמן",
+              "3 ביצים",
+              "1 כוס מים רותחים"
+            ]
+          }
+        ],
+        instructions: [
+          "הכנת המרק: חותכים את כל הירקות לקוביות שוות. בסיר גדול מחממים את שמן הזית, מטגנים את הבצל 2–3 דקות, מוסיפים את שאר הירקות ומאדים יחד כ-3 דקות נוספות.",
+          "מתבלים במלח, חוואיג', כורכום, פלפל שחור ומוסיפים את הפלפל החריף. ממלאים במים רותחים ומבשלים במשך כ-50 דקות עד שהגזר ושאר הירקות רכים לחלוטין. מוסיפים את הכוסברה והשמיר בסוף.",
+          "הכנת הקניידלך: בקערה מערבבים את קמח המצה עם המלח והפלפל השחור. מוסיפים את 2 כוסות המרק החם (נוזל בלבד מסיר המרק שהכנו) ומערבבים היטב.",
+          "מוסיפים את השמן והמים הרותחים, מערבבים שוב וממתינים כמה דקות שהעיסה תצטנן מעט.",
+          "מוסיפים את הביצים אחת אחרי השנייה, תוך ערבוב מתמיד, ומניחים בצד למשך כחצי שעה להתייצבות במקרר או בטמפרטורת החדר.",
+          "מרתיחים סיר נפרד עם מים וכף מלח. בידיים רטובות מגלגלים כדורים קטנים ויפים, ומחליקים אותם לתוך המים הרותחים. מבשלים כ-8 דקות עד שהם צפים ואווריריים, מוציאים ומגישים בתוך מרק הירקות."
+        ]
+      },
+      {
+        id: 5,
+        title: "מרק דלעת, גריסים וגרגירי חומוס מזין",
+        category: "מרקים חמים ומזינים",
+        ingredients: [
+          {
+            items: [
+              "1 כוס גרגירי חומוס (שהושרו במים למשך לילה שלם, מומלץ להשרות עם חתיכת אצת קומבו לריכוך מקסימלי)",
+              "100 גרם גריסי פנינה שטופים היטב",
+              "200 גרם דלעת מקולפת וחתוכה לקוביות קטנות",
+              "1 יחידה בצל גדול, חתוך לשמיניות",
+              "1 יחידה שורש סלרי, מקולף ומגורר",
+              "1 יחידה שורש פטרוזיליה, מקולף ומגורר",
+              "1 צרור שמיר, שטוף וקצוץ",
+              "1 צרור פטרוזיליה, שטוף וקצוץ",
+              "1 ס\"מ שורש ג'ינג'ר טרי מגורר",
+              "2 כפות שמן זית בכבישה קרה",
+              "3 ליטרים מים רותחים",
+              "תבלינים: 2 כפיות פפריקה מתוקה, 2 כפיות חוואיג' למרק, 4 כפיות מלח ים אטלנטי, 1 כפית פלפל שחור, 1 כפית כורכום, 1 כפית כמון טחון, 2 כפיות אורגנו מיובש"
+            ]
+          }
+        ],
+        instructions: [
+          "מכניסים את כל המרכיבים (גרגירי החומוס המושרים, גריסי הפנינה, הירקות, השורשים המגוררים, עשבי התיבול, שמן הזית והתבלינים) לתוך סיר עמוק וגדול מאוד.",
+          "יוצקים פנימה את 3 ליטרי המים הרותחים ומביאים לרתיחה חזקה על אש גבוהה.",
+          "מנמיכים את הלהבה, מכסים את הסיר ומבשלים במשך כשעה וחצי על אש קטנה, עד שהחומוס והגריסים רכים לחלוטין והמרק סמיך ועשיר בטעמים.",
+          "גרסה מהירה (סיר לחץ): במידה ומשתמשים בסיר לחץ, סוגרים ואוטמים אותו ומבשלים במשך כחצי שעה מרגע הגעת הסיר ללחץ מלא. מכבים וממתינים לשחרור הלחץ באופן טבעי."
+        ]
+      },
+
+      // --- מנות ראשונות (12) ---
+      {
+        id: 6,
+        title: "סלט וואקמה אסייתי",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "4 מלפפונים טריים",
+              "2 כפות אצות וואקמה יבשות",
+              "⅓ חבילה אטריות שעועית",
+              "2 כפות שומשום קלוי",
+              "3 כפות רוטב סויה איכותי",
+              "1 כפית סילאן טבעי",
+              "כמה טיפות שמן שומשום",
+              "2 ס\"מ שורש ג'ינג'ר טרי מגורר",
+              "קורט מלח"
+            ]
+          }
+        ],
+        instructions: [
+          "משרים את אצות הוואקמה במים פושרים למשך כ-20 דקות, עד שהן נפתחות לחלוטין. מסננים, סוחטים היטב מנוזלים ומעבירים לקערת ערבוב גדולה.",
+          "חותכים את המלפפונים לרצועות דקות וארוכות (גפרורים) ומוסיפים לקערה עם האצות.",
+          "משרים את אטריות השעועית בקערה עם מים רותחים למשך 5 דקות. מסננים, מצננים תחת מים זורמים קרים, ומוסיפים לקערת הערבוב.",
+          "בקערית נפרדת מערבבים היטב את רוטב הסויה, הסילאן, שמן השומשום, הג'ינג'ר המגורר והמלח עד לקבלת רוטב אחיד.",
+          "יוצקים את הרוטב על הסלט, מערבבים היטב ומפזרים שומשום קלוי מלמעלה לפני ההגשה."
+        ]
+      },
+      {
+        id: 7,
+        title: "קרפצ'יו סלק עם סלט עלי בייבי ורוטב יוגורט",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "2 יחידות סלק בינוני (כ-240 גרם)",
+              "50 מ\"ל חומץ 5%",
+              "1 כף דבש (22 גרם)",
+              "100 גרם זרעי כוסברה שלמים",
+              "2 כפות מיץ לימון טרי",
+              "קורט פלפל שחור גרוס ומלח (לפי הטעם)"
+            ]
+          },
+          {
+            section: "לרוטב יוגורט ונענע",
+            items: [
+              "500 גרם יוגורט בקר 5% שומן",
+              "2 שיני שום כתושות",
+              "חופן עלי נענע טריים קצוצים (כ-8 גרם)",
+              "קורט מלח"
+            ]
+          },
+          {
+            section: "להגשה",
+            items: [
+              "חופן עלי בייבי רעננים (כ-36 גרם)",
+              "1 כף שמן זית איכותי",
+              "1 כף מיץ לימון טרי"
+            ]
+          }
+        ],
+        instructions: [
+          "מבשלים את הסלקים במים רותחים למשך 10–15 דקות עד לדרגת עשייה \"אל דנטה\" (רכים אך עדיין יציבים במרכז). מוציאים, מקררים, מקלפים ופורסים לטבעות דקיקות במנדולינה או בסכין חדה לעובי של כ-2-3 מ\"מ.",
+          "הכנת המרינדה: בקערה קטנה טורפים יחד את החומץ והדבש עד שהם מתאחדים. מוסיפים את זרעי הכוסברה, מיץ הלימון, המלח והפלפל השחור הגרוס ומערבבים היטב. יוצקים את המרינדה על פרוסות הסלק.",
+          "הכנת רוטב היוגורט: בקערה נפרדת טורפים את היוגורט במטרפה לקבלת מרקם חלק. מוסיפים את השום הכתוש, המלח והנענע הקצוצה. (אם הרוטב סמיך מדי, ניתן להוסיף 2-3 כפות מים קרים לדילול).",
+          "להגשה: מסדרים את פרוסות הסלק בצורת מניפה חופפת על צלחת הגשה שטוחה. מתבלים את עלי הבייבי בשמן זית, מיץ לימון ומלח, ומניחים במרכז הצלחת. מעטרים בנגיעות עשירות של רוטב יוגורט מסביב ומגישים מיד."
+        ]
+      },
+      {
+        id: 8,
+        title: "סלט עלים עם תפוחי עץ ואגוזים",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "¼ חבילה עלי בייבי שטופים",
+              "3 עלי חסה פריכים, קרועים ידנית",
+              "⅕ צרור פטרוזיליה קצוצה דק",
+              "½ תפוח עץ מסוג פינק ליידי, פרוס דק מאוד",
+              "¼ חופן אגוזי מלך קלויים",
+              "¼ חופן חמוציות (ללא סוכר)"
+            ]
+          },
+          {
+            section: "לרוטב ויניגרט-דבש",
+            items: [
+              "1 כף דבש נוזלי",
+              "2 כפות חומץ בלסמי איכותי",
+              "1 כף שמן זית או שמן קנולה",
+              "3 כפות מיץ תפוזים סחוט טרי"
+            ]
+          }
+        ],
+        instructions: [
+          "בקערית קטנה טורפים היטב את כל מצרכי הרוטב (דבש, בלסמי, שמן ומיץ תפוזים) עד לקבלת מרקם אחיד. מניחים בצד עד לרגע ההגשה.",
+          "בקערת הגשה גדולה מערבבים בעדינות את כל מרכיבי הסלט: עלי הבייבי, עלי החסה הקרועים, הפטרוזיליה, פרוסות תפוח הפינק ליידי, אגוזי המלך והחמוציות.",
+          "ממש לפני ההגשה, יוצקים את הרוטב על הסלט, מערבבים בעדינות ומגישים מיד כדי לשמור על פריכות העלים והתפוחים."
+        ]
+      },
+      {
+        id: 9,
+        title: "סלט חסה בסגנון חיים כהן",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "1 ראש חסה קיסר רענן",
+              "1 יחידה קטנה של עולש (אנדיב)",
+              "¼ פומלה טרייה ומתוקה",
+              "גבינת פטה (לפי הטעם, מפוררת)"
+            ]
+          },
+          {
+            section: "לרוטב ויניגרט-חרדל",
+            items: [
+              "½ כפית דבש",
+              "1 כפית חרדל דיז'ון חלק",
+              "2 כפיות חומץ בלסמי",
+              "שמן זית איכותי (לפי העין)",
+              "מלח ופלפל שחור גרוס (לפי הטעם)"
+            ]
+          }
+        ],
+        instructions: [
+          "מפרידים ומנקים את עלי החסה והעולש, וחותכים אותם לפרוסות עבות לרוחב (כדי לשמור על נוכחות ופריכות).",
+          "מקלפים ומפרקים את רבע הפומלה לבקבוקוני פרי קטנים ונקיים, ללא החלקים הלבנים והמרים של הקליפה.",
+          "מניחים את החסה, העולש ופירורי הפומלה בקערת הגשה.",
+          "הכנת הרוטב: בקערית או בצנצנת קטנה מערבבים היטב את הדבש, החרדל, הבלסמי ושמן הזית עד לקבלת אמולסיה (רוטב סמיך ואחיד). מתבלים במלח ופלפל לפי הטעם.",
+          "יוצקים את הרוטב על הסלט ומערבבים בעדינות רבה.",
+          "מפזרים מלמעלה את גבינת הפטה המפוררת לקישוט ולהוספת מליחות נהדרת, ומגישים מיד. בתיאבון!"
+        ]
+      },
+      {
+        id: 10,
+        title: "החמוצים הנהדרים של דנה",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "7 יחידות מלפפונים טריים בגודל בינוני",
+              "5 שיני שום שלמות וקלופות",
+              "3 עלי דפנה מיובשים",
+              "חופן קטן של גרגירי פלפל אנגלי שלמים",
+              "צרור עשיר של שמיר ופטרוזיליה טריים",
+              "כ-800 מ\"ל מים רותחים",
+              "70 מ\"ל חומץ 5%",
+              "1.5 כפות מלח בישול גס"
+            ]
+          }
+        ],
+        instructions: [
+          "שוטפים היטב את המלפפונים וקוטמים מעט את הקצוות שלהם (זה עוזר לחומץ ולמלח לחדור בצורה אחידה).",
+          "מניחים בתחתית צנצנת זכוכית נקייה ומעוקרת את שיני השום, עלי הדפנה, גרגירי הפלפל האנגלי, צרור השמיר והפטרוזיליה. מסדרים את המלפפונים בצפיפות מעליהם.",
+          "בקנקן נפרד ממיסים לחלוטין את כף וחצי המלח בתוך המים הרותחים, מוסיפים את החומץ ומערבבים היטב.",
+          "יוצקים בזהירות את תמיסת המלח והחומץ לתוך הצנצנת, עד שכל המלפפונים מכוסים לחלוטין בנוזל.",
+          "אוטמים היטב את הצנצנת. נותנים לה להצטנן לחלוטין לטמפרטורת החדר על השיש, ולאחר מכן מעבירים למקרר.",
+          "ממתינים לפחות 48 שעות לפני הפתיחה כדי לתת למלפפונים לקבל את החמיצות והמרקם המושלם."
+        ]
+      },
+      {
+        id: 11,
+        title: "סלט חם של שעועית מש אסייתית",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "1 כוס שעועית מש יבשה",
+              "1 יחידה בצל סגול, חתוך לרצועות דקות",
+              "4 שיני שום, קצוצות דק",
+              "½ כפית שורש ג'ינג'ר טרי, מגורר דק",
+              "1 יחידה פלפל אדום (גמבה), חתוך לרצועות דקות",
+              "1 יחידה גזר בינוני, חתוך לגפרורים דקים",
+              "3 גבעולי בצל ירוק, קצוצים דק",
+              "3 כפות רוטב סויה",
+              "1 כף מירין",
+              "כמה טיפות רוטב דגים איכותי",
+              "מיץ סחוט מחצי לימון טרי"
+            ]
+          }
+        ],
+        instructions: [
+          "שוטפים את שעועית המש ומבשלים אותה בסיר עם שפע מים רותחים במשך כ-20 דקות, עד שהיא מתרככת לחלוטין אך עדיין שומרת על צורתה (נזהרים שלא תהפוך למחית). מסננים היטב ומצננים קלות.",
+          "מחממים שמן (עדיף שמן קנולה או שמן שומשום) בווק גדול או במחבת עמוקה על אש גבוהה.",
+          "מוסיפים את רצועות הבצל הסגול, השום והג'ינג'ר המגורר ומקפיצים כדקה עד שעולה ריח נפלא במטבח.",
+          "מוסיפים את רצועות הפלפל והגזר ומקפיצים יחד עוד כ-2 דקות כדי שישארו פריכים (אל דנטה).",
+          "מוסיפים את שעועית המש המבושלת אל הווק, יחד עם רוטב הסויה, המירין, רוטב הדגים ומיץ הלימון. מקפיצים ומערבבים הכל יחד במשך דקה נוספת לספיגת טעמים.",
+          "מורידים מהאש, מפזרים את הבצל הירוק הקצוץ מלמעלה. הסלט נפלא להגשה כשהוא חם, אך טעים מאוד גם קר מהמקרר למחרת!"
+        ]
+      },
+      {
+        id: 12,
+        title: "פשטידת ברוקולי וגבינות",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "2 אריזות ברוקולי טרי",
+              "1 יחידה בצל לבן",
+              "250 גרם גבינה לבנה",
+              "250 גרם קוטג'",
+              "125 גרם גבינה בולגרית מעודנת",
+              "4 יחידות ביצים",
+              "½ שקית אבקת אפייה",
+              "2 כפות קמח לבן",
+              "קמצוץ אגוז מוסקט",
+              "מלח ופלפל לפי הטעם",
+              "½ כוס גבינה קשה מגוררת"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור ל־180 מעלות.",
+          "מטגנים את הבצל עד להזהבה.",
+          "מפרקים את הברוקולי לפרחים קטנים וחולטים במים רותחים מומלחים קלות למשך כ־5 דקות.",
+          "בקערה נפרדת מערבבים היטב: קוטג', גבינה לבנה, גבינה בולגרית, ביצים, קמח, אבקת אפייה, אגוז מוסקט, מלח ופלפל.",
+          "משמנים קלות תבנית פיירקס ומסדרים את פרחי הברוקולי כך שהתבנית תהיה מכוסה.",
+          "יוצקים מעל את בלילת הגבינות ומפזרים את הגבינה הקשה המגוררת.",
+          "אופים 40–50 דקות, עד שהפשטידה יציבה ושחומה.",
+          "מומלץ לצנן היטב לפני ההגשה כדי למנוע התפרקות."
+        ]
+      },
+      {
+        id: 13,
+        title: "בצק דים סם",
+        category: "מנות ראשונות",
+        meta: "64 כיסונים",
+        ingredients: [
+          {
+            items: [
+              "340 גרם קמח לבן",
+              "180 מ\"ל מים חמים 80 מעלות"
+            ]
+          }
+        ],
+        instructions: [
+          "מערבבים קמח עם מים חמים בקערה עם מזלג וברגע שאין לנו כוויה עוברים ללישה נמרצת.",
+          "לשים במשך 6 דקות עד שהבצק חלק ונעים למגע ולא נדבק לאצבעות.",
+          "מכניסים את הכדור לשקית ניילון למנוחה של 15 דק'.",
+          "אחרי המנוחה מכניסים אצבע לאמצע של הכדור ועושים סוג של בייגל.",
+          "בעזרת האצבעות מגדילים את החור אבל שומרים על הבייגל בעובי זהה לכל אורכו.",
+          "אחרי שהבייגל התארך אנחנו חותחים עם סכין מטבח את הביגל על מנת שיהפוך לנקניקיה ארוכה.",
+          "את נקניקיה חותכים ל-8 חתיכות שוות למאכסנים אותן בשקית ניילון.",
+          "כל חתיכה מהשקית ניתן לחתוך -8 חתיכות ולקבל בסה\"כ 64 כיסונים."
+        ]
+      },
+      {
+        id: 14,
+        title: "מילוי עוף לדים סם",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "500 גרם עוף טחון",
+              "400 גרם כרוב לבן קצוץ דק",
+              "2 יחידות גזר מגורר דק",
+              "1 סלסלה פטריות שמפניון\\פורטובלו",
+              "2 יחידות בצל ירוק",
+              "יחידה 1 ביצה",
+              "1 כפית ג'ינג'ר מגורר",
+              "3 שיניים שום כתוש",
+              "2.5 כפות רוטב סויה",
+              "1 כף מירין",
+              "0.5 כפית מלח",
+              "כף 1 שמן שומשום"
+            ]
+          }
+        ],
+        instructions: [
+          "קצוץ את הכרוב דק, פזר 1/2 כפית מלח, והנח בצד ל-10 דקות.",
+          "סחט אותו חזק מאוד בידיים מעל הכיור מכל הנוזלים.",
+          "בקערה גדולה, ערבב את העוף הטחון עם רוטב הסויה, שמן השומשום, מירין.",
+          "ערבב/לוש בחוזקה עם מזלג או מקלות אכילה לכיוון אחד בלבד במשך 2–3 דקות, עד שהנוזלים נספגים והבשר מפתח מרקם דביק ואחיד.",
+          "הוסף לקערה את הפטריות המטוגנות (והמקוררות), הכרוב הסחוט, הגזר המגורר, הבצל הירוק, השום, הג'ינג'ר, הקורנפלור והפלפל.",
+          "ערבב היטב עד לקבלת תערובת הומוגנית.",
+          "טיגן חתיכה קטנטנה מהמילוי במחבת לכמה שניות וטעם כדי לוודא שאיזון המליחות והסויה לטעמך."
+        ]
+      },
+      {
+        id: 15,
+        title: "מילוי צמחוני לדים סם",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "150 גרם טופו קשה מיובש",
+              "סלסלה 1פטריות שמפיניון קצוצות דק",
+              "סלסלה 1נבטים",
+              "200 גרם כרוב לבן קצוץ דק",
+              "1 יחידה גזר מגורר דק",
+              "2 יחידות בצל ירוק",
+              "יחידה 1 ביצה",
+              "1 כפית ג'ינג'ר מגורר",
+              "3 שיניים שום כתוש",
+              "2.5 כפות רוטב סויה",
+              "כף 1 מירין",
+              "0.5 כפית מלח",
+              "כף 1 שמן שומשום"
+            ]
+          }
+        ],
+        instructions: [
+          "מייבשים את גוש הטופו בעזרת נייר סופג.",
+          "חותכים את הטופו לקוביות קטנות מאוד (בגודל של כ-3–4 מ\"מ) – כך נרגיש נגיסות כיפית בכל ביס, אבל הוא עדיין יתפזר בצורה שווה בכיסון.",
+          "טיפ לקראנץ'/אחידות: אפשר למעוך כף אחת מהטופו למרקם משחתי ואת השאר להשאיר כקוביות.",
+          "קצוץ את הכרוב דק, פזר 1/2 כפית מלח, והנח בצד ל-10 דקות.",
+          "סחט אותו חזק מאוד בידיים מעל הכיור מכל הנוזלים.",
+          "מחממים 1-2 כפות שמן במחבת רחבה/ווק על אש גבוהה.",
+          "מוסיפים שום, ג'ינג'ר ובצל ירוק ומקפיצים כ-30 שניות עד לעליית ארומה.",
+          "מוסיפים את הפטריות וקוביות הטופו ומקפיצים 3-4 דקות. הקוביות של הטופו יקבלו צריבה קלה ויספגו את הריח של השום והג'ינג'ר.",
+          "מוסיפים את הכרוב והגזר הסחוטים והנבטים, ומקפיצים על אש גבוהה עוד 1-2 דקות בלבד (שיישארו פריכים ולא יגירו נוזלים).",
+          "מוסיפים את רוטב הסויה, שמן השומשום, והפלפל. מקפיצים עוד דקה עד שהמחבת כמעט יבשה והרוטב עוטף את הכל.",
+          "מעבירים את המילוי לקערה ומניחים לו להתקרר לגמרי (כ-15-20 דקות במקרר).",
+          "כשהתערובת קרה לגמרי, מוסיפים את הביצה הטרופה ומערבבים היטב."
+        ]
+      },
+      {
+        id: 16,
+        title: "סלט עדשים שחורות ובטטה",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "100 גרם עדשים שחורות",
+              "1 יחידה בטטה בינונית מקולפת וחתוכה לקוביות",
+              "2.5 כפות גרעיני דלעת",
+              "2.5 כפות גרעיני רימון",
+              "חופן קטן 1 כוסברה ונענע קצוצות",
+              "1.5 כפות טחינה גולמית",
+              "כף 1 מיץ לימון",
+              "כף 1 מים קרים לפי הסמיכות הרצויה",
+              "1/2 כפית סילאן",
+              "1 שן שום כתוש"
+            ]
+          }
+        ],
+        instructions: [
+          "אפיית הבטטה: מחממים תנור/טוסטר אובן ל-200 מעלות. מערבבים את קוביות הבטטה עם כף שמן זית, כמון, מלח ופלפל, ואופים כ-20 דקות עד שהן רכות וזהובות.",
+          "בישול העדשים: שוטפים את 100 הגרם עדשים, שמים בסיר קטן עם בשפע מים ומביאים לרתיחה. מבשלים על אש קטנה כ-15–18 דקות עד שהן אל-דנטה. מסננים היטב ומצננים מעט.",
+          "הכנת הרוטב: מערבבים בקערית את הטחינה המלאה, הלימון, הסילאן, השום והמלח. מוסיפים בהדרגה כף או שתיים של מים קרים וטורפים עד לקבלת רוטב חלק וזורם.",
+          "הרכבה: בקערה מערבבים את העדשים המבושלות, הבטטה האפויה, עשבי התיבול, החמוציות והאגוזים. מוזגים את רוטב הטחינה מעל (או מזלפים בהגשה) ומערבבים בעדינות."
+        ]
+      },
+      {
+        id: 17,
+        title: "גמבה אפויה בחומץ בלסמי ושום",
+        category: "מנות ראשונות",
+        ingredients: [
+          {
+            items: [
+              "6 יחידות גמבות אדומות גדולות",
+              "4–6 שיניים שום פרוסות דק או מעוכות קלות",
+              "2–3 כפות חומץ בלסמי",
+              "3–4 כפות שמן זית כתית מעולה",
+              "1/2 כפית מלח",
+              "1/4 כפית פלפל שחור גרוס"
+            ]
+          }
+        ],
+        instructions: [
+          "חימום התנור: מחממים תנור ל-200 מעלות במצב גריל עליון וטורבו, ומרפדים תבנית רחבה בנייר אפייה או רדיד אלומיניום.",
+          "אפיית הגמבות: מניחים את הגמבות השלמות בתבנית ואופים כ-25–35 דקות תוך סיבוב מדי פעם, עד שרוב הקליפה משחירה ומעלה בועות והבשר מתרכך.",
+          "משאירים את הגמבות בתנור עד שאפשר להוציא אןתן ביד ולא לקבל כוויה.",
+          "קילוף וחיתוך: כשהגמבות פושרות, מקלפים בעדינות את הקליפה החרוכה, מסירים את העוקץ והזרעים וחותכים את הבשר לרצועות.",
+          "תיבול והשריה: מסדרים את רצועות הגמבה בכלי שטוח או צנצנת. טורפים יחד שמן זית, חומץ בלסמי, שום, מלח ופלפל שחור, יוצקים מעל הגמבות, ומשרים לפחות 30 דקות לפני ההגשה."
+        ]
+      },
+
+      // --- מנות עיקריות חגיגיות (15) ---
+      {
+        id: 18,
+        title: "עוף ואורז מפנק בתנור בתבנית אחת",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            section: "לאורז בתחתית",
+            items: [
+              "2 כוסות אורז לבן שטוף",
+              "2 כפות שמן זית",
+              "2 יחידות גזר, מגורר בפומפייה",
+              "4 שיני שום כתושות",
+              "½ כוס צנוברים איכותיים",
+              "2 כפיות מלח",
+              "½ כפית בהרט",
+              "½ כפית כורכום",
+              "½ כפית פלפל שחור",
+              "3.5 כוסות מים רותחים"
+            ]
+          },
+          {
+            section: "לעוף מלמעלה",
+            items: [
+              "6 נתחי עוף (שוקיים או ירכיים)",
+              "2 כפיות סילאן או דבש",
+              "½ יחידה לימון טרי (סחוט למיץ)",
+              "2 כפות שמן זית",
+              "4 ענפי טימין טרי",
+              "½ כפית פלפל שחור גרוס",
+              "1 יחידה לימון או ליים, פרוס דק"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור מראש ל-180 מעלות.",
+          "הכנת שכבת האורז: בקערה גדולה מערבבים היטב את כל מצרכי האורז (האורז, השמן, הגזר המגורר, השום, הצנוברים והתבלינים) - פרט למים הרותחים. משטחים את התערובת בצורה אחידה בתחתית תבנית פיירקס גדולה, ויוצקים מעל בזהירות את 3.5 כוסות המים הרותחים.",
+          "טיפול בעוף: בקערה נפרדת מניחים את נתחי העוף הנקיים. יוצקים עליהם את הדבש/סילאן, מיץ הלימון ושמן הזית, ומעסים היטב בידיים כך שכל נתח ייעטף במרינדה מכל צדיו.",
+          "הרכבת המנה: מניחים את נתחי העוף בעדינות על שכבת האורז והמים שבתבנית. מניחים ענפי טימין טריים מעל נתחי העוף ומתבלים בפלפל שחור גרוס.",
+          "מכסים את התבנית היטב בנייר כסף (או מכסה פיירקס אטום) ואופים במשך שעה שלמה. לאחר מכן, מסירים את הכיסוי, מניחים על חלקי העוף את פרוסות הלימון או הליין הדקות, ומחזירים לתנור החם ל-15 דקות נוספות להשחמה וקבלת צבע זהוב משגע."
+        ]
+      },
+      {
+        id: 19,
+        title: "תבשיל עוף ואורז מסורתי בסיר אחד",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "3 יחידות ירכי עוף",
+              "3 יחידות שוקי עוף",
+              "1.75 כוסות אורז לבן",
+              "1 יחידה בצל גדול, קצוץ",
+              "4 שיני שום, חצויות",
+              "2 יחידות גזרים גדולים, חתוכים למקלות",
+              "3 יחידות תפוחי אדמה, חתוכים לרבעים",
+              "צרור עלי כוסברה טריים (עלים בלבד)",
+              "3.5 כוסות מים רותחים",
+              "שמן זית לטיגון",
+              "תבלינים: 1.25 כפיות מלח, 1 כפית כורכום, 1 כפית חוואיג' למרק, קורט פפריקה אדומה חריפה"
+            ]
+          }
+        ],
+        instructions: [
+          "בסיר רחב ועמוק מחממים מעט שמן זית ומטגנים את הבצל הקצוץ, חצאי השום, מקלות הגזר ורבעי תפוחי האדמה במשך מספר דקות.",
+          "מוסיפים את חלקי העוף לסיר וממשיכים לטגן יחד עד שהעוף והירקות מקבלים צבע זהוב יפה.",
+          "יוצקים לסיר את 3.5 כוסות המים הרותחים, מוסיפים את עלי הכוסברה הטריים ומתבלים בכל התבלינים (מלח, כורכום, חוואיג' ופפריקה חריפה). מביאים לרתיחה, מכסים את הסיר ומבשלים על אש בינונית-נמוכה במשך כחצי שעה, עד שחלקי העוף והירקות רכים.",
+          "מוסיפים את האורז השטוף ישירות לתוך הסיר. מערבבים בעדינות רבה בעזרת מזלג (כדי לא לפצוע את תפוחי האדמה והירקות הרכים) ומכסים היטב.",
+          "מבשלים על אש קטנה מאוד במשך כ-20 דקות נוספות, עד שכל הנוזלים נספגים לחלוטין באורז והוא רך ואוורירי. משאירים את הסיר סגור עוד כ-5 דקות לפני הפתיחה וההגשה."
+        ]
+      },
+      {
+        id: 20,
+        title: "טאקוס עוף מקסיקני וירקות צרובים",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "500 גרם חזה עוף מבושל ומפורר (סטייל Pulled Chicken)",
+              "1 יחידה מכל סוג: פלפל אדום, פלפל צהוב, פלפל ירוק (חתוכים לרצועות דקות)",
+              "1 יחידה בצל לבן, חתוך לרצועות",
+              "1 יחידה קישוא טרי, חתוך למטבעות",
+              "3 כפיות שמן זית",
+              "8 יחידות טורטיות או קליפות טאקו מוכנות",
+              "תבלינים: ½ כפית כמון, 1.5 כפיות מלח, ½ כפית צ'ילי גרוס (לפי הטעם), 1 כפית אורגנו יבש, קורט פלפל שחור"
+            ]
+          }
+        ],
+        instructions: [
+          "במחבת חמה עם מעט שמן זית, מטגנים את מטבעות הקישוא יחד עם האורגנו והפלפל השחור עד שהם מזהיבים משני הצדדים. מוציאים את הקישואים לקערה בצד ומניחים להם להצטנן.",
+          "באותה מחבת (או בסיר רחב), מוסיפים מעט שמן זית ומקפיצים את רצועות הבצל והפלפלים הצבעוניים על אש גבוהה.",
+          "מוסיפים את כל התבלינים (כמון, מלח, צ'ילי גרוס) ומערבבים היטב.",
+          "ממתינים כ-10 דקות של בישול על אש בינונית עד שהפלפלים מתרככים קלות, ואז מוסיפים פנימה את חזה העוף המפורר. מערבבים היטב לספיגת טעמים ומבשלים יחד כ-10 דקות נוספות.",
+          "מוסיפים את הקישואים המטוגנים ששמרנו בצד, מערבבים בעדינות ומבשלים 5 דקות אחרונות לאיחוד. מורידים מהאש.",
+          "הגשה: קולים קלות את הטורטיות על מחבת יבשה וחמה למשך חצי דקה מכל צד, ממלאים בתערובת העוף והירקות הצרובים ומגישים חם עם תוספת אבוקדו או ליים בצד!"
+        ]
+      },
+      {
+        id: 21,
+        title: "קציצות העוף הנימוחות של סבתא",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "600 גרם בשר עוף טחון טרי",
+              "1.5 יחידות תפוחי אדמה גדולים",
+              "1 יחידה בצל לבן גדול",
+              "1 יחידה ביצה (L)",
+              "½ כף שמן (לתערובת הקציצות)",
+              "½ כפית מלח (או לפי הטעם)",
+              "שמן בנדיבות לטיגון במחבת"
+            ]
+          }
+        ],
+        instructions: [
+          "מגררים את תפוחי האדמה על פומפייה בחורים הקטנים (אך לא הכי קטנים, כדי לשמור על מעט מרקם). סוחטים היטב בעזרת הידיים כדי להוציא את כל הנוזלים העודפים ומעבירים לקערה גדולה.",
+          "מגררים את הבצל הלבן על פומפייה בחורים הבינוניים, סוחטים היטב מנוזלים ומוסיפים לקערת תפוחי האדמה.",
+          "מוסיפים לקערה את בשר העוף הטחון, הביצה, חצי כף השמן וחצי כפית המלח.",
+          "מערבבים את כל החומרים היטב בעזרת הידיים עד שמתקבלת תערובת קציצות אחידה, חלקה ומעט דביקה.",
+          "במחבת רחבה מחממים שמן בנדיבות על אש בינונית-גבוהה.",
+          "יוצרים קציצות עגולות ויפות מהתערובת (קובבות) ומניחים אותן בעדינות בשמן החם. לוחצים עליהן קלות בעזרת מזלג או מרית לקבלת עובי אחיד (בעדינות, שלא יהפכו לפיתה דקה מדי).",
+          "מכסים את המחבת במכסה ומטגנים כ-10 דקות עד שהצד התחתון משחים ויציב. הופכים את הקציצות לצד השני ומטגנים עוד כ-5 דקות ללא מכסה עד להשחמה מלאה. מגישים חם לצד פירה או אורז!"
+        ]
+      },
+      {
+        id: 22,
+        title: "אורז מוקפץ עם חזה עוף ברוטב טריאקי",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "2 יחידות חזה עוף שלם, חתוכים לקוביות שוות",
+              "2 כוסות אורז לבן מבושל (עדיף אורז מאתמול)",
+              "1 כוס רוטב טריאקי איכותי (למרינדה)",
+              "5 כפיות רוטב סויה",
+              "1 כפית שמן שומשום",
+              "3 יחידות ביצים, טרופות קלות",
+              "1 כוס פרחי ברוקולי טריים, חתוכים קטן",
+              "½ כוס גזר, מגורר בפומפייה",
+              "½ כוס בצל לבן, קצוץ לקוביות קטנות",
+              "1 כפית שום כתוש",
+              "מלח ופלפל לפי הטעם"
+            ]
+          }
+        ],
+        instructions: [
+          "מרינדה: בקערה, משרים את קוביות חזה העוף ברוטב הטריאקי למשך שעה לפחות במקרר לספיגת טעמים מושלמת.",
+          "במחבת ווק גדולה, מחממים מעט שמן ומטגנים את קוביות חזה העוף המושרות עד שהן כמעט מוכנות לחלוטין (לבנות מבפנים ושחומות מבחוץ). מוציאים מהווק ושומרים בצד.",
+          "מוסיפים לווק עוד מעט שמן, מכניסים את הגזר המגורר, השום והבצל ומטגנים יחד תוך ערבוב עד שהבצל שקוף ורך.",
+          "מוסיפים את פרחי הברוקולי הקטנים ומקפיצים כ-4 דקות עד שהם מתחילים להתרומם אך נשארים פריכים.",
+          "יוצקים את הביצים הטרופות ישירות לתוך הווק ומערבבים במהירות עד שנוצרת מקושקשת מעורבבת עם הירקות.",
+          "מוסיפים את האורז המבושל, יוצקים מעל את רוטב הסויה ושמן השומשום ומקפיצים הכל יחד.",
+          "מחזירים את קוביות חזה העוף לווק, מערבבים הכל יחד במשך כ-2 דקות לספיגת טעמים אחידה. מתבלים במלח ופלפל לפי הטעם ומגישים חם!"
+        ]
+      },
+      {
+        id: 23,
+        title: "סטייק פרגית עסיסי במרינדת שום ועשבי תיבול",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "1 ק\"ג סטייק פרגית נקי וטרי",
+              "½ צרור פטרוזיליה טרייה, קצוצה דק",
+              "½ יחידה בצל, קצוץ דק מאוד",
+              "5 שיני שום, פרוסות דק",
+              "¼ כס שמן זית איכותי",
+              "תבלינים: 1 כפית פפריקה מתוקה, 1 כפית כורכום, ½ כפית כמון, מלח ופלפל שחור (לפי הטעם)"
+            ]
+          }
+        ],
+        instructions: [
+          "הכנת המרינדה: בקערה גדולה מערבבים היטב את כל מצרכי המתכון (פטרוזיליה, בצל, שום, שמן זית והתבלינים) - פרט לפרגיות.",
+          "מוסיפים את נתחי הפרגיות לקערה ומעסים אותם היטב בידיים, כך שכל נתח ייעטף לחלוטין במרינדה הריחנית.",
+          "אוטמים את הקערה בניילון נצמד ומניחים להשריה של כ-20 דקות (או יותר במקרר) לספיגת טעמים עמוקה.",
+          "האפייה: מחממים תנור מראש ל-190 מעלות.",
+          "מסדרים את נתחי הפרגית על רשת התנור (ומתחתיה מניחים תבנית מרופדת בנייר אפייה לאיסוף הנוזלים), או שמסדרים את הפרגיות בצורה אחידה בתוך תבנית פיירקס משומנת קלות (ניתן להניח בתחתית התבנית רצועות בצל או תפוחי אדמה דקים).",
+          "צולים את הפרגיות בתנור החם למשך 8–11 דקות (תלוי בעובי הנתחים) עד שהן עשויות לחלוטין, שחומות ועסיסיות מבפנים. נמנעים מצליית יתר כדי שלא יתייבשו!"
+        ]
+      },
+      {
+        id: 24,
+        title: "גלילות דג סול חגיגיות במילוי חצילים ועגבניות",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            section: "לדג ולמלית",
+            items: [
+              "1 ק\"ג פילה דג סול או בקלה (מופשר ונקי)",
+              "250 גרם חצילים, חתוכים לקוביות קטנות",
+              "250 גרם בצל, חתוך לקוביות קטנות",
+              "500 גרם עגבניות בשלות, חתוכות לקוביות",
+              "¼ כוס פירורי לחם",
+              "שמן זית לטיגון",
+              "תבלינים למלית: ½ כפית פלפל שאטה/צ'ילי גרוס, 1 כפית פפריקה מתוקה, ½ כפית מלח, 1 כפית פלפל שחור גרוס, 1 כפית כורכום, 1 כפית כמון"
+            ]
+          },
+          {
+            section: "לרוטב החרדל ועשבי התיבול",
+            items: [
+              "4 כפות (200 גרם) חרדל חלק",
+              "3 שיני שום, קצוצות דק",
+              "10 גבעולי כוסברה, קצוצה",
+              "10 גבעולי פטרוזיליה, קצוצה",
+              "¼ כוס בצל, קצוץ דק מאוד",
+              "3 כפות שמן זית",
+              "קורט מלח ופלפל שחור"
+            ]
+          }
+        ],
+        instructions: [
+          "הכנת המלית: במחבת רחבה, מחממים מעט שמן זית ומטגנים את הבצל הקצוץ והחצילים במשך כ-3 דקות על אש גבוהה. מוסיפים את קוביות העגבניות וממשיכים לטגן עוד כ-5 דקות עד שהנוזלים מתחילים להתאדות.",
+          "מוסיפים למחבת את פירורי הלחם ואת כל התבלינים של המלית (שאטה, פפריקה, מלח, פלפל שחור, כורכום וכמון). מערבבים היטב, טועמים ומתקנים תיבול במידת הצורך. מסירים מהאש ומניחים למלית להצטנן לחלוטין.",
+          "הרכבת הגלילות: פורסים פילה של דג סול על משטח עבודה נקי. מניחים כף גדושה מהמלית שהתקררה במרכז הפילה, ומגלגלים אותו בעדינות לצורת רול יפה. כדי שהגליל ישמור על צורתו בזמן האפייה, נועצים קיסם עץ בקצה שלו לסגירה. מסדרים את הגלילות בצפיפות בתבנית מרופדת בנייר אפייה.",
+          "הכנת הרוטב: בקערה קטנה מערבבים היטב את כל חומרי הרוטב (חרדל, שום, כוסברה, פטרוזיליה, בצל, שמן זית, מלח ופלפל) עד לקבלת משחה אחידה וריחנית.",
+          "יוצקים ומורחים את הרוטב בצורה שווה על גבי גלילות הדגים המונחות בתבנית.",
+          "עוטפים את התבנית היטב בנייר כסף אטום ואופים בתנור שחומם מראש ל-180 מעלות במשך כ-45 דקות. לאחר מכן, מסירים בזהירות את נייר הכסף ואופים עוד כ-10 דקות נוספות להשחמה וצמצום הרוטב. מגישים חם!"
+        ]
+      },
+      {
+        id: 25,
+        title: "פילה מרלוזה אפוי עם עגבניות וקארי",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "1 ק\"ג פילה דג מרלוזה (מופשר וחתוך למנות שוות)",
+              "½ יחידה לימון טרי (סחוט למיץ)",
+              "3 כפות שמן קנולה או שמן זית",
+              "1 כף כוסברה טרייה, קצוצה דק",
+              "¼ כפית שטוחה אבקת קארי איכותית",
+              "מלח ופלפל שחור לפי הטעם",
+              "עגבניות בשלות, פרוסות דק (בכמות שתספיק לכיסוי הדג)"
+            ]
+          }
+        ],
+        instructions: [
+          "מניחים את נתחי המרלוזה המופשרים בקערה, סוחטים מעליהם את מיץ הלימון ומפזרים מלח. מניחים בצד למשך כ-10 דקות (הלימון מנטרל ריחות לוואי ומרכך את הדג).",
+          "בקערית קטנה מערבבים את השמן עם אבקת הקארי, הכוסברה הקצוצה, המלח והפלפל השחור.",
+          "יוצקים את תערובת השמן והתבלינים על נתחי הדג ומעסים אותם קלות כדי שיכוסו היטב (שומרים כף אחת מהתערובת בצד לתיבול העגבניות).",
+          "מסדרים את נתחי המרלוזה בתבנית אפייה בצורת מניפה חופפת. בין נתח לנתח מניחים פרוסת עגבנייה דקה, ומזלפים מעל העגבניות את יתרת תערובת השמן ששמרנו בצד.",
+          "אופים בתנור שחומם מראש ל-200 מעלות במשך כחצי שעה, עד שנתחי הדג יציבים, עשויים והעגבניות משחימות קלות מלמעלה. מגישים לצד אורז לבן!"
+        ]
+      },
+      {
+        id: 26,
+        title: "קציצות עוף וחציל קלוי ברוטב עגבניות עשיר",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            section: "לקציצות",
+            items: [
+              "500 גרם חזה עוף טחון טרי",
+              "1 יחידה חציל בלאדי גדול (שרוף על אש גלויה, קלוף ומסונן)",
+              "1 יחידה בצל גדול, קצוץ דק מאוד",
+              "2 שיני שום כתושות",
+              "6 יחידות עגבניות בשלות, מגוררות בפומפייה",
+              "½ כס שמן זית (לטיגון הבצל והתבלינים)",
+              "צרור עשיר של פטרוזיליה וכוסברה טריות, קצוצות דק",
+              "תבלינים לקציצה: 1 כפית קארי, 1 כפית כורכום, ½ כפית פלפל שאטה גרוס, 1 כפית מלח גס, 1 כפית פלפל שחור גרוס"
+            ]
+          },
+          {
+            section: "לרוטב העגבניות",
+            items: [
+              "6 יחידות עגבניות בשלות, מגוררות בפומפייה",
+              "1 יחידה בצל גדול, פרוס לרצועות דקות",
+              "½ כוס שמן זית",
+              "תבלינים לרוטב: 1 כפית קארי, 1 כפית כורכום, ½ כפית פלפל שחור גרוס, ½ כפית מלח גס, קורט סוכר (לאיזון חומציות)"
+            ]
+          }
+        ],
+        instructions: [
+          "הכנת בסיס תערובת הקציצות: במחבת רחבה מחממים חצי כוס שמן זית ומטגנים את הבצל הקצוץ דק עד להזהבה. מוסיפים את השום הכתוש, הקארי, הכורכום, פלפל השאטה, המלח והפלפל הגרוס ומערבבים כדקה לפתיחת תבלינים. מוסיפים את 6 העגבניות המגוררות ומבשלים יחד כ-5 דקות. מסירים מהאש ומניחים למסה להצטנן מעט כדי שלא תבשל את הבשר.",
+          "בקערה גדולה מניחים את חזה העוף הטחון, בשר החציל הקלוי והקלוף (קצוץ גס), הפטרוזיליה והכוסברה הקצוצות. יוצקים פנימה את תערובת העגבניות והבצל שהצטננה ומערבבים היטב בעזרת הידיים עד לקבלת בלילה אחידה (הבלילה תהיה לחה ורטובה מאוד וזה בסדר גמור!).",
+          "הכנת הרוטב: בסיר רחב ועמוק (סוטאז') מחממים חצי כוס שמן זית ומטגנים את רצועות הבצל עד להזהבה. מוסיפים את הקארי, הכורכום, המלח, הפלפל השחור וקורט סוכר ומערבבים. מוסיפים את 6 העגבניות המגוררות הנותרות ומבשלים על להבה נמוכה כ-15 דקות עד שהרוטב מסמיך מעט.",
+          "בידיים רטובות קלות, יוצרים קציצות עגולות ויפות מהתערובת (תוך סחיטה עדינה מאוד של נוזלים עודפים במידה ויש) ומניחים אותן בעדינות ישירות לתוך הרוטב המבעבע בסיר.",
+          "מכסים את הסיר ומבשלים על אש קטנה במשך כ-30 דקות נוספות, עד שהקציצות יציבות, מבושלות לחלוטין וספוגות ברוטב העגבניות והחצילים המטורף. מגישים חם!"
+        ]
+      },
+      {
+        id: 27,
+        title: "תבשיל עוף עשיר עם זיתים שחורים ותפוחי אדמה ביין לבן",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "8 יחידות שוקי עוף או כרעיים נקיים",
+              "6 יחידות תפוחי אדמה גדולים, קלופים וחתוכים לקוביות גדולות",
+              "1 ראש שום שלם, מפורק לשיניים קלופות",
+              "1.5 כוסות זיתים שחורים (קלמטה או טאסוס), מגולענים",
+              "5 גבעולי טימין טרי",
+              "2 כוסות יין לבן יבש",
+              "2 כפות חומץ בלסמי איכותי",
+              "3 כפות דבש טבעי",
+              "שמן לטיגון & פלפל שחור גרוס ומלח (לפי הטעם)"
+            ]
+          }
+        ],
+        instructions: [
+          "בסיר רחב ועמוק (סוטאז') מחממים מעט שמן ומטגנים את שוקי העוף היטב מכל הצדדים, עד שהן משחימות ומקבלות קראסט זהוב יפה. מוציאים את חלקי העוף ושומרים בצד.",
+          "באותו הסיר, מוסיפים את קוביות תפוחי האדמה ושיני השום השלמות, ומטגנים אותם יחד עד שהם מתחילים להזהב ולהתרכך מעט.",
+          "מחזירים את שוקי העוף המושחמות בחזרה לתוך הסיר, מוסיפים את הזיתים השחורים המגולענים, ענפי הטימין הטריים ומתבלים במלח ופלפל שחור גרוס. מערבבים הכל יחד בעדינות.",
+          "בקערה קטנה מערבבים היטב את היין הלבן, החומץ הבלסמי והדבש עד לקבלת נוזל אחיד.",
+          "יוצקים את תערובת היין והדבש לתוך הסיר מעל העוף ותפוחי האדמה. מביאים לרתיחה חזקה, מנמיכים את הלהבה למינימום, מכסים את הסיר היטב ומבשלים במשך כשעה שלמה עד שהעוף רך ונמס בפה, ותפוחי האדמה רכים וספוגים ברוטב הקרמלי-מלוח המדהים הזה. מגישים חם!"
+        ]
+      },
+      {
+        id: 28,
+        title: "פילה דג לבן על מצע אפונת שלג, שרי ופטריות שמפיניון",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            section: "לדג הלבן",
+            items: [
+              "8 נתחי פילה דג לבן (לברק, דניס או קוד, ללא עור ועצמות)",
+              "½ כפית שום כתוש (עפור כל נתח דג)",
+              "מעט שמן זית, מלח גס ופלפל שחור גרוס"
+            ]
+          },
+          {
+            section: "למצע הירקות בתבנית",
+            items: [
+              "1 חבילה אפונת שלג טרייה (קטומה בקצוות)",
+              "20 יחידות עגבניות שרי, חתוכות לחצאים",
+              "1 סלסלה פטריות שמפיניון טריות, חתוכות לחצאים",
+              "2 כפות שמן זית איכותי",
+              "1 כפית מלח גס",
+              "½ כפית פלפל שחור גרוס",
+              "1 כפית אורגנו מיובש",
+              "1 כפית שום כתוש"
+            ]
+          }
+        ],
+        instructions: [
+          "הכנת מצע הירקות: בקערה גדולה (או ישירות בתוך תבנית פיירקס רחבה) מניחים את אפונת השלג, חצאי עגבניות השרי וחצאי פטריות השמפיניון. מוסיפים את שמן הזית, המלח הגס, הפלפל השחור, האורגנו והשום הכתוש. מערבבים הכל היטב כדי שהירקות יצופו באופן אחיד, ומיישרים לשכבה אחת יציבה בתחתית התבנית.",
+          "הכנת הדג: אם נתחי פילה הדג גדולים מאוד, פורסים אותם למנות אישיות. במידה והם קטנים, משאירים אותם שלמים.",
+          "מניחים חצי כפית שום כתוש על החלק העליון של כל פילה דג, ובעזרת מברשת סיליקון מורחים אותו בצורה אחידה על כל שטח הפילה. מפזרים מעט מלח גס, פלפל שחור גרוס ומזלפים שפריץ קטנטן של שמן זית.",
+          "מסדרים את נתחי פילה הדג המתובלים ישירות מעל מצע הירקות שהכנו בתבנית (הדגים מונחים על הירקות ולא נוגעים בתחתית).",
+          "מכניסים את התבנית לתנור שחומם מראש ל-240 מעלות בתוכנית טורבו ואופים למשך 12 דקות בלבד.",
+          "להשחמה מושלמת (אופציונלי): במידה והדג מוכן אך לא השחים מספיק לטעמכם, מעבירים את התנור למצב גריל עליון למשך 3–4 דקות נוספות עד לקבלת קראסט זהוב ויפה מלמעלה. מגישים חם (הולך מדהים לצד פתיתים או פירה!)."
+        ]
+      },
+      {
+        id: 29,
+        title: "כבדי עוף מקורמלים בנוסח אסייתי (שגב משה)",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "500 גרם כבדי עוף טריים ונקיים",
+              "¼ כוס שמן זית (לצרייית הכבדים)",
+              "½ כוס רוטב סויה איכותי",
+              "½ כוס חומץ מירין",
+              "1 כף סילאן טבעי",
+              "5 שיני שום, קלופות וחצויות",
+              "1 כפית פלפל שחור טחון",
+              "Melt Gas (למחבת)"
+            ]
+          }
+        ],
+        instructions: [
+          "צמצום הרוטב האסייתי: בסיר קטן מניחים את כל מצרכי הרוטב: רוטב הסויה, חומץ המירין, הסילאן וחצאי שיני השום. מבשלים יחד על אש בינונית-נמוכה במשך כ-30 דקות, תוך ערבוב מדי פעם, עד שמתקבל רוטב סמיך, כהה ומבריק מאוד. טועמים ומתקנים טעמים: אם הרוטב מלוח מדי, מוסיפים קורט סוכר או עוד חצי כפית סילאן. אם הוא מתוק מדי, מוסיפים עוד זילוף קל של סויה. שומרים בצד.",
+          "מחממים מחבת ברזל כבדה או מחבת רחבה על אש גבוהה מאוד עד שהיא לוהטת ומתחילה לעשן קלות.",
+          "מפזרים חופן קטן של מלח גס ישירות על המחבת היבשה והלוהטת, מוסיפים את שמן הזית ומיד מניחים בעזרת מלקחיים את כבדי העוף הנקיים.",
+          "צולים את הכבדים במהירות במשך כ-2 דקות מכל צד, עד שהם מקבלים צריבה שחומה יפה מבחוץ אך נשארים מעט ורדרדים ועסיסיים מבפנים.",
+          "יוצקים בהדרגה ובזהירות את הרוטב האסייתי המצומצם לתוך המחבת הלוהטת מעל הכבדים. מערבבים בעדינות רבה כדי שכל הכבדים יצופו בגלייז המבריק, ומבשלים יחד כדקה נוספת לאיחוד. מורידים מיד מהאש ומגישים חם לצד פירה קטיפתי!"
+        ]
+      },
+      {
+        id: 30,
+        title: "שווארמת הודו נקבה \"וולקנו\"",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "700 גרם הודו נקבה פרוס לרצועות דקות",
+              "2 כפות שמן זית",
+              "1 כף שומן כבש (אופציונלי, לטעם עמוק)",
+              "1 כף תערובת שווארמה",
+              "1 כפית פפריקה מעושנת",
+              "½ כפית כורכום",
+              "½ כפית כמון",
+              "½ כפית פלפל שחור",
+              "1 כפית מלח",
+              "1 יחידה בצל גדול פרוס לרצועות",
+              "1 יחידה עגבנייה פרוסה",
+              "חופן פטרוזיליה קצוצה"
+            ]
+          }
+        ],
+        instructions: [
+          "מערבבים בקערה את רצועות ההודו עם שמן הזית, שומן הכבש, ותבליני השווארמה עד שהבשר מצופה היטב.",
+          "מחממים מחבת כבדה או סוטאז' על אש גבוהה ומוסיפים את הבצל. מטגנים עד הזהבה.",
+          "מוסיפים את ההודו המתובל ומקפיצים 6–8 דקות עד שהבשר משנה צבע ומקבל צריבה יפה.",
+          "מוסיפים את פרוסות העגבנייה ומקפיצים עוד דקה לספיגת טעמים.",
+          "מורידים מהאש, מפזרים פטרוזיליה קצוצה ומגישים חם בפיתה, לאפה או על מצע אורז."
+        ]
+      },
+      {
+        id: 31,
+        title: "קדירת הודו אדום עם כרישה, גזר והמון סלרי",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "800 גרם הודו אדום חתוך לקוביות",
+              "1 יחידה כרישה פרוסה לטבעות",
+              "2 יחידות גזר חתוך לעיגולים",
+              "4 גבעולים סלרי קצוצים",
+              "1 יחידה בצל גדול קצוץ",
+              "4 שיני שום כתושות",
+              "2 כפות רסק עגבניות",
+              "1 כף פפריקה מתוקה",
+              "½ כפית כמון",
+              "½ כפית פלפל שחור",
+              "1 כפית מלח",
+              "2 כוסות מים רותחים או ציר עוף",
+              "2 כפות שמן זית"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים סוטאז' נירוסטה עם שמן זית ומטגנים את הבצל עד הזהבה.",
+          "מוסיפים את קוביות ההודו ומצריבים היטב מכל הצדדים.",
+          "מוסיפים את השום, הכרישה, הגזר והסלרי ומטגנים 3 דקות נוספות.",
+          "מוסיפים את רסק העגבניות והתבלינים ומערבבים היטב.",
+          "יוצקים מים רותחים או ציר עוף עד לכיסוי חלקי של התבשיל.",
+          "מבשלים על אש נמוכה עם מכסה למשך 60–75 דקות עד שההודו רך והירקות נמסים.",
+          "מתקנים תיבול ומגישים עם אורז לבן או פירה."
+        ]
+      },
+      {
+        id: 32,
+        title: "שוק הודו נקבה בבישול ארוך בסיר ברזל יצוק",
+        category: "מנות עיקריות חגיגיות",
+        ingredients: [
+          {
+            items: [
+              "4 יחידות שוקי הודו נקבה שלמות (כ-2 ק\"ג)",
+              "2 כפות שמן זית",
+              "1 כפית מלח גס",
+              "½ כפית פלפל שחור גרוס",
+              "1 כפיתפפריקה מתוקה",
+              "2 יחידות בצל גדול חתוך לרצועות",
+              "4–5 שיני שום שלמות קלופות",
+              "2 יחידות גזר חתוך למקטעים גסים",
+              "חבילה שלמה עם עלים סלרי חתוכים גס",
+              "כוסות 2 מים רותחים",
+              "2 כפות סילאן טבעי",
+              "1 כף רוטב סויה",
+              "2 כפות רסק עגבניות",
+              "2–3 ענפים טימין טרי או רוזמרין",
+              "2 יחידות עלי דפנה"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור ל-160 מעלות (חום עליון-תחתון). מייבשים היטב את שוקי ההודו עם נייר סופג ומתבלים במלח, פלפל ופפריקה.",
+          "מניחים סיר ברזל יצוק מצופה אמייל על להבה בינונית-גבוהה ומחממים בהדרגה. מוסיפים שמן זית וצורבים את השוקיים 3–4 דקות מכל צד להשחמה יפה. מוציאים לצלחת.",
+          "מנמיכים לאש בינונית ומוסיפים לסיר את הבצל, הגזר והסלרי. מטגנים כ-7–8 דקות עד לריכוך והזהבה.",
+          "מוסיפים את השום ורסק העגבניות ומערבבים כדקה לפתיחת טעמים.",
+          "מוסיפים מים רותחים, סילאן, סויה, טימין ועלי דפנה. מערבבים היטב ומביאים לרתיחה עדינה.",
+          "מחזירים את שוקי ההודו לסיר (הנוזלים צריכים להגיע כעד חצי מגובה הבשר), מכסים היטב ומכניסים לתנור למשך שעתיים וחצי עד שלוש שעות (מרטיבים ברוטב או הופכים באמצע הבישול)."
+        ]
+      },
+
+      // --- רטבים ותוספות (11) ---
+      {
+        id: 33,
+        title: "ויניגרט הדרים מרענן",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "50 מ\"ל חומץ בן יין",
+              "⅓ כוס שמן זית איכותי",
+              "2 כפות מיץ תפוזים סחוט טרי",
+              "2 כפות חומץ הדרים",
+              "2 כפות מיץ לימון סחוט טרי",
+              "1 כפית חרדל דיז'ון גרגרים",
+              "1 כפית דבש נוזלי",
+              "גרידה חצי תפוז (קליפה מגוררת דק)",
+              "קורט מלח ופלפל שחור"
+            ]
+          }
+        ],
+        instructions: [
+          "מניחים את כל המרכיבים (הנוזלים, החרדל, הדבש, התבלינים וקליפת התפוז המגוררת) בתוך צנצנת קטנה ונקייה או בכוס ערבוב.",
+          "סוגרים את הצנצנת ומנערים היטב ובחוזקה במשך כחצי דקה, עד לקבלת מרקם חלק, סמיך ואחיד (אמולסיה).",
+          "שומרים במקרר עד לשימוש. מומלץ לנער שוב היטב רגע לפני שיוצקים על הסלט."
+        ]
+      },
+      {
+        id: 34,
+        title: "הצ'ימיצ'ורי האגדי של אל גאוצ'ו",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "50 מ\"ל חומץ בן יין",
+              "30 מ\"ל שמן זית",
+              "30 מ\"ל שמן סויה",
+              "100 גרם פטרוזיליה טרייה, קצוצה דק מאוד",
+              "50 גרם בצל סגול, קצוץ דק מאוד",
+              "50 גרם פלפל אדום (גמבה), קצוץ דק מאוד",
+              "1 כף שום טרי קצוץ",
+              "1 כף שטוחה אורגנו (טרי או מיובש)",
+              "¼ כפית מלח",
+              "½ כוס מים חמים (להמסת המלח)"
+            ]
+          }
+        ],
+        instructions: [
+          "הכנה מקדימה: ממיסים את המלח בתוך המים החמים ומניחים לתמיסה להצטנן מעט.",
+          "בקערת ערבוב זכוכית, מניחים את כל הירקות הקצוצים דק: הפטרוזיליה, הבצל, הפלפל האדום והשום.",
+          "מוסיפים את האורגנו, החומץ, שמן הזית ושמן הסויה, ולבסוף יוצקים פנימה את מי המלח שהכנו.",
+          "מערבבים הכל היטב עד לקבלת תערובת אחידה ורעננה.",
+          "מעבירים לצנצנת אטומה ומאחסנים במקרר. טיפ זהב: מומלץ להכין לפחות יום שלם לפני השימוש – הטעמים נפתחים ומתחברים בצורה מדהימה!"
+        ]
+      },
+      {
+        id: 35,
+        title: "מניפות תפוחי אדמה קריספיות",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "6 יחידות תפוחי אדמה בינוניים (רצוי בעלי קליפה בהירה, מאורכים ככל האפשר)",
+              "1 זוג מקלות אכילה סיניים (צ'ופסטיקס)",
+              "תרסיס שמן זית איכותי",
+              "1 כפית מלח גס",
+              "½ כפית פלפל שחור גרוס",
+              "1 כפית שום גבישי או אבקת שום"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור מראש ל-180 מעלות ומרפדים תבנית בנייר אפייה.",
+          "טכניקת החיתוך: מניחים תפוח אדמה אחד לרוחבו בין שני מקלות האכילה הסיניים (כך שהמקלות משני צדיו). בעזרת סכין חדה, פורסים את תפוח האדמה לפרוסות דקות וצמודות. המקלות ימנעו מהסכין לרדת עד לתחתית, ובכך תיווצר מניפה יציבה מבלי שתתפרק. חוזרים על הפעולה עם שאר התפוחי האדמה.",
+          "מסדרים את תפוחי האדמה בתבנית האפייה.",
+          "מרססים בנדיבות כל תפוח אדמה בתרסיס שמן זית, תוך פתיחה קלה של הפרוסות כדי שהשמן ייכנס פנימה.",
+          "מפזרים מעל באופן אחיד את המלח הגס, הפלפל השחור והשום הגבישי.",
+          "אופים בתנור החם במשך כשעה, עד שתפוחי האדמה רכים מבפנים, שחומים וקריספיים מבחוץ."
+        ]
+      },
+      {
+        id: 36,
+        title: "רטטוי קוביות בשכבות (מתכון של אריאל וג'פטה)",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            section: "לבסיס הרוטב",
+            items: [
+              "1 פחית (400 גרם) פולפה עגבניות איכותית (קוביות קטנות/רסק)",
+              "1 יחידה בצל גדול, קצוץ דק",
+              "1 חבילה פטריות שמפיניון טריות, חתוכות לרבעים",
+              "3-4 שיני שום, פרוסות דק",
+              "2 יחידות פלפלים אדומים יבשים שלמים"
+            ]
+          },
+          {
+            section: "ירקות קצוצים לקוביות של כ-2 ס\"מ",
+            items: [
+              "1 יחידה חציל בינוני",
+              "1 יחידה קישוא טרי",
+              "1 יחידה בטטה גדולה, קלופה",
+              "2 יחידות תפוחי אדמה, קלופים"
+            ]
+          },
+          {
+            section: "המרינדה לזילוף",
+            items: [
+              "¼ כוס שמן זית",
+              "2 כפות סילאן טבעי",
+              "1 כף גדושה חרדל חלק",
+              "חופן עלי טימין או אורגנו טריים",
+              "מלח ופלפל שחור גרוס (לפי הטעם)"
+            ]
+          }
+        ],
+        instructions: [
+          "יצירת בסיס הרוטב: בתחתית תבנית פיירקס עמוקה ורחבה, יוצקים את פולפת העגבניות. מוסיפים את הבצל הקצוץ וחלק מהפטריות ומערבבים אותם יחד בתוך הפולפה. מפזרים מעל באופן שווה את פרוסות השום ואת הפלפלים היבשים השלמים (שוקעים ברוטב).",
+          "סידור שכבת הירקות: מניחים את כל קוביות הירקות (חציל, בטטה, קישוא, תפוחי אדמה ויתרת הפטריות) בשכבה אחת אחידה ויפה ישירות מעל רוטב העגבניות. חשוב מאוד: לא מערבבים! הירקות צריכים לשבת ולהיאפות מעל הרוטב.",
+          "זילוף המרינדה: בקערית קטנה מערבבים היטב את כל מרכיבי המרינדה (שמן זית, סילאן, חרדל, עשבי תיבול, מלח ופלפל). יוצקים ומזלפים בצורה שווה ואחידה מעל קוביות הירקות. (בזמן האפייה המרינדה תחלחל בעצמה למטה).",
+          "האפייה: מכסים את תבנית הפיירקס במכסה שלה או בנייר כסף אטום. אופים בתנור שחומם מראש ל-190 מעלות במשך שעה שלמה. לאחר מכן, מסירים את המכסה או נייר הכסף ואופים עוד כ-15 דקות נוספות להשחמה וצמצום נוזלים."
+        ]
+      },
+      {
+        id: 37,
+        title: "אורז גזר ובצל בנוסח וכוטינסקי",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "1.5 כוסות אורז לבן",
+              "2-3 יחידות גזרים מתוקים",
+              "1 יחידה בצל לבן גדול",
+              "מעט שמן לטיגון",
+              "מלח ופלפל לפי הטעם",
+              "מים רותחים (בגובה \"שתי אצבעות\" מעל האורז)"
+            ]
+          }
+        ],
+        instructions: [
+          "הכנת הירקות: קולפים ומגררים את הגזרים בפומפייה גסה. קולפים וחותכים את הבצל לקוביות קטנות.",
+          "במחבת עם מעט שמן, מטגנים את הבצל והגזר המגורר יחד במשך מספר דקות עד שהבצל הופך לשקוף וזהוב קלות, והגזר מתרכך ומפריש מתיקות. מניחים בצד.",
+          "בישול האורז: שוטפים היטב את האורז הלבן ומסננים. בסיר נפרד מחממים מעט שמן, מוסיפים את האורז ומאדים אותו תוך ערבוב במשך כ-2 דקות.",
+          "יוצקים על האורז מים רותחים (בגובה של כ-2 אצבעות מעל פני האורז). מביאים לרתיחה, מנמיכים את הלהבה למינימום, מכסים את הסיר ומבשלים במשך 10 דקות.",
+          "פתחו את הסיר, הוסיפו את תערובת הגזר והבצל המטוגנים, תבלו במלח ופלפל לפי הטעם ומערבבים הכל בעדינות בעזרת מזלג.",
+          "מכסים שוב וממשיכים לבשל על אש קטנה עוד כ-5 עד 7 דקות. אם האורז מרגיש מעט קשה, ניתן להוסיף עוד 2-3 כפות מים רותחים. משאירים את הסיר סגור ומכוסה במגבת כ-5 דקות לאחר כיבוי האש לפני ההגשה."
+        ]
+      },
+      {
+        id: 38,
+        title: "תבשיל חיטה עשיר עם ירקות גינה",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "1 כוס חיטה שלמה (שהושרתה בשפע מים למשך לילה שלם ומסוננת)",
+              "1 יחידה בצל לבן גדול, קצוץ",
+              "2 יחידות גזרים בינוניים, קלופים וחתוכים לקוביות קטנות",
+              "1 יחידה גמבה (פלפל אדום) קטנה, קצוצה דק",
+              "1 יחידה קישוא, חתוך לקוביות קטנות",
+              "1 ענף סלרי (כולל העלים הירוקים), קצוץ דק",
+              "תבלינים: 1 כפית מלח, ½ כפית כמון, ½ כפית כורכום, ¼ כפית פלפל שחור, 1 כפית פטרוזיליה/כוסברה יבשה"
+            ]
+          }
+        ],
+        instructions: [
+          "בסיר רחב מחממים מעט שמן ומטגנים את הבצל הקצוץ עד להזהבה יפה.",
+          "מוסיפים את קוביות הגזר והגמבה הקצוצה, ממליחים קלות בעזרת מלחייה, מכסים את הסיר ומבשלים יחד כ-8 דקות על אש בינונית (חשוב לערבב מדי פעם כדי שלא יישרף).",
+          "מוסיפים לסיר את קוביות הקישוא והסלרי הקצוץ (גבעול ועלים) ומערבבים הכל יחד כדקה.",
+          "מוסיפים את החיטה המושרת והמסוננת ומתבלים בכל התבלינים: מלח, כמון, כורכום, פלפל שחור ותבלין ירוק יבש.",
+          "מוזגים מים רותחים עד לכיסוי נדיב של החיטה והירקות ומערבבים היטב. מכסים את הסיר, מנמיכים את הלהבה ומבשלים במשך שעה ורבע עד שעה וחצי, עד שהחיטה מתרככת לחלוטין (משך הבישול משתנה לפי אורך ההשריה המקדימה).",
+          "הערה חשובה: יש לבדוק במהלך הבישול שיש מספיק נוזלים בסיר והתבשיל לא מתייבש – במידת הצורך יש להוסיף מעט מים רותחים. במידה ונשארו נוזלים מיותרים בסוף הבישול, ניתן לאדות אותם על ידי בישול קצר של 5 דקות ללא מכסה על אש בינונית."
+        ]
+      },
+      {
+        id: 39,
+        title: "אורז סלק ושום חגיגי",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "2.5 כוסות אורז פרסי (שטוף היטב ומסונן)",
+              "1 שקית סלק מבושל (בוואקום)",
+              "3 שיני שום, קלופות ופרוסות לרצועות דקות",
+              "1 יחידה בצל לבן גדול, קצוץ דק",
+              "1 יחידה פלפל אדום חריף (לפי הטעם, פרוס דק)",
+              "2 כוסות מים חמים (לפי הצורך)",
+              "מיץ סחוט מ-1 לימון שלם",
+              "צרור עשיר של פטרוזיליה טרייה, קצוצה",
+              "1 כפית מלח (או לפי הטעם)"
+            ]
+          }
+        ],
+        instructions: [
+          "בסיר סוטאז' רחב ונמוך, מחממים מעט שמן ומטגנים את הבצל הקצוץ עד להזהבה.",
+          "בעזרת בלנדר מוט, טוחנים את הסלקים המבושלים (כולל המעט נוזלים שבשקית) עד לקבלת מחית חלקה ויפה.",
+          "מוסיפים לסיר הבצל את רצועות השום, הפלפל החריף, הפטרוזיליה הקצוצה והסלק הטחון. מערבבים היטב ומבשלים כ-2 דקות.",
+          "מוסיפים את האורז הפרסי השטוף, מתבלים במלח ומיץ לימון ויוצקים את המים החמים. מערבבים היטב כדי שהאורז ייצבע בצבע סגול מהפנט.",
+          "מביאים לרתיחה, מכסים את הסיר היטב, מנמיכים את הלהבה למינימום ומבשלים כ-15 עד 18 דקות עד שהאורז רך ואוורירי. משאירים מכוסה ל-10 דקות נוספות לפני שפותחים ומערבבים במזלג."
+        ]
+      },
+      {
+        id: 40,
+        title: "בבקה (Babka) מצה מסורתית בנוסח וכוטינסקי",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "4 דפי מצה שלמים",
+              "3 יחידות ביצים גדולות",
+              "מים רותחים (לריכוך)",
+              "מלח ופלפל שחור לפי הטעם",
+              "שמן או חמאה לטיגון במחבת"
+            ]
+          }
+        ],
+        instructions: [
+          "שוברים את דפי המצות לחתיכות קטנות לתוך קערה עמוקה.",
+          "שופכים מעל המצות מים רותחים עד לכיסוי וממתינים מספר דקות שהמצה תתרכך לחלוטין ותשתה את כל המים. סוחטים קלות מנוזלים עודפים במידה ונשארו.",
+          "טורפים את 3 הביצים בקערית נפרדת עם מלח ופלפל שחור לפי הטעם, ויוצקים על חתיכות המצה הרכות. מערבבים היטב עד לקבלת בלילה אחידה ורטובה.",
+          "מחממים מחבת רחבה עם שמן או חמאה. יוצקים את התערובת ומשטחים אותה בצורה אחידה כמו פשטידה בגובה המחבת.",
+          "מטגנים על אש בינונית-נמוכה עד שהצד התחתון יציב ושחום מאוד.",
+          "שלב ההפיכה: מניחים צלחת גדולה מעל המחבת, הופכים עליה בזהירות את הבבקה ומחליקים אותה בחזרה למחבת כדי לטגן ולהשחים גם את הצד השני. מגישים חם!"
+        ]
+      },
+      {
+        id: 41,
+        title: "בלינצ'יקי (Blinchiki) קמח מצה בנוסח וכוטינסקי",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "½ כוס קמח מצה איכותי דק",
+              "3 יחידות ביצים גדולות",
+              "מים רותחים לריכוך",
+              "מלח ופלפל שחור לפי הטעם",
+              "חמאה או שמן לטיגון"
+            ]
+          }
+        ],
+        instructions: [
+          "מניחים את חצי כוס קמח המצה בתוך קערת ערבוב.",
+          "יוצקים בזהירות מים רותחים בהדרגה על קמח המצה ומערבבים עד שהקמח שותה את המים ומתקבלת מסה לחה, רכה ויציבה (נמנעים מעודף נוזלים).",
+          "בקערה נפרדת טורפים את הביצים עם המלח והפלפל השחור ומוסיפים לעיסת קמח המצה המרוככת. מערבבים היטב לקבלת בלילה אחידה (במרקם שמזכיר פנקייק סמיך).",
+          "מחממים חמאה או שמן במחבת נון-סטיק. יוצקים תלוליות קטנות או בלילה אחידה ומטגנים עד להזהבה מלאה.",
+          "הופכים ומטגנים גם מהצד השני עד להשחמה. מגישים חם, נפלא לצד שמנת חמוצה או תוספות מתוקות ומלוחות!"
+        ]
+      },
+      {
+        id: 42,
+        title: "פולנטה לעצלנים",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "800 גרם תירס קפוא (שקית)",
+              "2 כוסות חלב",
+              "1 כוס מים רותחים",
+              "50 גרם חמאה",
+              "½ כוס גרנה פדאנו מגורדת",
+              "מלח ופלפל – לפי הטעם",
+              "אגוז מוסקט – קמצוץ"
+            ]
+          }
+        ],
+        instructions: [
+          "מכניסים לסיר עמוק את החלב החם, המים הרותחים והתירס הקפוא.",
+          "מביאים לרתיחה, מנמיכים להבה ומבשלים כ־12 דקות עד שהתירס רך לחלוטין.",
+          "מכבים את האש וטוחנים בעזרת בלנדר מוט עד שהמרקם כמעט חלק.",
+          "מחזירים את האש ומבשלים עד בעבוע. אם חסר נוזלים — מוסיפים מעט חלב.",
+          "מוסיפים את הגבינה, החמאה, המלח, הפלפל ואגוז המוסקט ומערבבים היטב.",
+          "טוחנים שוב עם בלנדר מוט לערבוב אחרון לקבלת מרקם חלק ואחיד."
+        ]
+      },
+      {
+        id: 43,
+        title: "אורז רומני מסורתי (Orez cu legume)",
+        category: "רטבים ותוספות",
+        ingredients: [
+          {
+            items: [
+              "1 כוס אורז (או פרסי/בסמטי)",
+              "1 בצל בינוני, קצוץ דק",
+              "2 גזרים ,חתוכים דק על הסכין",
+              "1 פלפל אדום (גמבה), חתוך לקוביות קטנטנות",
+              "2 כוסות ציר עוף",
+              "מלח ופלפל שחור גרוס – לפי הטעם",
+              "חופן שמיר קצוץ"
+            ]
+          }
+        ],
+        instructions: [
+          "שוטפים את האורז היטב במים קרים עד שהמים צלולים, ומסננים.",
+          "מחממים את השמן בסיר רחב ומטגנים את הבצל, הגזר והפלפל על אש בינונית-נמוכה כ־7–10 דקות, עד שהירקות רכים והגזר צובע את השמן בצהבהב-כתום.",
+          "מוסיפים את האורז המסונן לסיר ומטגנים תוך ערבוב כ־2 דקות עד שהגרגירים מצופים בשמן.",
+          "מוזגים פנימה את הציר החם, מתבלים במלח ופלפל שחור ומביאים לרתיחה.",
+          "מנמיכים את האש למינימום, מכסים ומבשלים כ־15–18 דקות עד לספיגת הנוזלים.",
+          "מכבים את האש, מוסיפים את השמיר הקצוץ ומשאירים למנוחה של כ־10 דקות."
+        ]
+      },
+
+      // --- קינוחים ומתוקים (9) ---
+      {
+        id: 44,
+        title: "הבלינצ'ס המנצח של דנקה",
+        category: "קינוחים ומתוקים",
+        ingredients: [
+          {
+            items: [
+              "1 כוס קמח לבן מנופה",
+              "1 כוס חלב",
+              "1 כוס מים רותחים (חשוב מאוד שיהיו רותחים!)",
+              "2 יחידות ביצים (L)",
+              "3 כפות שמן צמחי (קנולה או חמניות)",
+              "¼ כפית מלח",
+              "חמאה או שמן לשימון ראשוני של המחבת"
+            ]
+          }
+        ],
+        instructions: [
+          "בקערה גדולה מניחים את כל המצרכים: הקמח, החלב, הביצים, השמן והמלח (פרט למים הרותחים). טורפים היטב בעזרת מטרפה ידנית עד לקבלת בלילה אחידה, חלקה וללא גושים.",
+          "יוצקים פנימה בהדרגה ותוך כדי ערבוב מהיר את כוס המים הרותחים, ומערבבים היטב עד שהבלילה הופכת דלילה מאוד ואחידה.",
+          "מחממים מחבת טפלון ייעודית לבלינצ'ס (או מחבת נון-סטיק רגילה) על אש בינונית-גבוהה ומשמנים אותה קלות בנגיעת חמאה או שמן (בפעם הראשונה בלבד).",
+          "בעזרת מצקת, יוצקים מעט מהבלילה למרכז המחבת החמה ומטים אותה במהירות לכל הכיוונים כך שהבלילה תכסה את התחתית בשכבה דקה ועגולה ככל הניתן (אל דאגה, אם הבלינצ'ס הראשון יוצא קצת פחות מושלם - זה קורה לכולם!).",
+          "מטגנים במשך כדקה-שתיים עד ששולי הבלינצ'ס מתחילים להתרומם ולהזהיב קלות. הופכים בזהירות לצד השני ומטגנים עוד כחצי דקה. מוציאים לצלחת רחבה וממשיכים כך עם שאר הבלילה. מגישים חם במילוי גבינה מתוקה, שוקולד או ריבה!"
+        ]
+      },
+      {
+        id: 45,
+        title: "עוגת תפוחים ואגוזים נהדרת לפסח",
+        category: "קינוחים ומתוקים",
+        ingredients: [
+          {
+            items: [
+              "2 יחידות תפוחים גדולים ומתוקים",
+              "1 כפית גדושה קינמון טחון",
+              "3 יחידות ביצים (L)",
+              "100 גרם (½ כוס) סוכר לבן",
+              "150 מ\"ל (½ כוס + כף) שמן צמחי",
+              "80 גרם (½ כוס) קמח תופח לפסח",
+              "70 גרם (קצת פחות מ-½ כוס) קמח מצה דק",
+              "1 חופן עשיר אגוזי מלך (קצוצים גס)"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור מראש ל-170 מעלות ומשמנים קלות תבנית אפייה עגולה או תבנית אינגליש קייק מוארכת.",
+          "קולפים את התפוחים, מנקים מליבות וחותכים אותם לקוביות קטנות ויפות.",
+          "בקערה קטנה מערבבים היטב את קוביות התפוחים עם הקינמון הטחון, עד שכל הקוביות מצופות בקינמון באופן אחיד.",
+          "בקערה גדולה נפרדת, טורפים בעזרת מטרפה ידנית (או מיקסר) את הביצים והסוכר עד לקבלת תערובת מעט תפוחה ובהירה.",
+          "מוסיפים לקערת הביצים את השמן, קמח הפסח התופח וקמח המצה, ומערבבים רק עד שמתקבלת בלילה אחידה ללא גושים.",
+          "מקפלים פנימה בעדינות את קוביות התפוחים המתובלות בקינמון, ולבסוף מוסיפים את חופן אגוזי המלך הקצוצים ומערבבים קלות לפיזור אחיד.",
+          "יוצקים את המסה לתבנית המשומנת ואופים בתנור החם במשך כ-45 דקות, או עד שהעוגה יציבה, שחומה, וקיסם הננעץ במרכזה יוצא יבש לחלוטין עם פירורים לחים. מניחים לה להצטנן ומגישים לצד תה חם!"
+        ]
+      },
+      {
+        id: 46,
+        title: "האלדושקי הנימוחים של סבא (לביבות גיל ושמנת)",
+        category: "קינוחים ומתוקים",
+        ingredients: [
+          {
+            items: [
+              "2 גביעים גיל (או אשל)",
+              "½ קופסה שמנת חמוצה",
+              "1 יחידה ביצה (L)",
+              "1 כף גדושה גבינת דניאלה (או גבינת וניל מתוקה)",
+              "קמח רגיל / קמח תופח (לפי העין - עד להסמכה)",
+              "1 קורט מלח (לפיזור במחבת)",
+              "שמן צמחי לטיגון"
+            ]
+          }
+        ],
+        instructions: [
+          "בקערה בינונית מערבבים היטב את גביעי הגיל, חצי קופסת השמנת החמוצה, הביצה וכף גבינת הדניאלה המתוקה עד לקבלת מרקם אחיד וחלק.",
+          "מוסיפים בהדרגה קמח (שילוב של קמח רגיל וקמח תופח) תוך כדי ערבוב, עד שמתקבלת בלילה סמיכה, יציבה אך עדיין רכה (במרקם שמזכיר יוגורט יווני סמיך).",
+          "הסוד של סבא לטיגון: מחממים מחבת רחבה על אש גבוהה. כשהמחבת רותחת ויבשה, מפזרים עליה קורט מלח. ממתינים חצי דקה, ואז \"זורקים\" את המלח מהמחבת, יוצקים שמן צמחי לטיגון ומנמיכים מעט את הלהבה לבינונית.",
+          "בעזרת כף, מניחים תלוליות מהבלילה במרחקים קטנים זו מזו בתוך השמן החם.",
+          "מטגנים עד שנוצרות בועות קטנות בחלק העליון והתחתית מזהיבה בצורה יפה, הופכים לצד השני ומטגנים עוד כדקה-שתיים עד להזהבה מלאה. מעבירים לנייר סופג ומגישים חם עם שמנת חמוצה, ריבה או דבש!"
+        ]
+      },
+      {
+        id: 47,
+        title: "לחם בננה בריא, נימוח ועסיסי במיוחד",
+        category: "קינוחים ומתוקים",
+        ingredients: [
+          {
+            items: [
+              "3 יחידות בננות בשלות מאוד, מרוסקות היטב",
+              "2 יחידות ביצים",
+              "⅓ כוס שמן זית עדין (או שמן קנולה)",
+              "⅓ כוס דבש איכותי (או ½ כוס מייפל טבעי)",
+              "¼ כוס יוגורט טבעי או חלב",
+              "1.75 כוסות קמח מלא",
+              "1 כפית סודה לשתייה",
+              "½ כפית מלח",
+              "1 כפית תמצית וניל איכותית",
+              "½ כפית קינמון טחון",
+              "1 קורט אגוז מוסקט",
+              "1 חופן שקדים פרוסים מולבנים (לקישוט מלמעלה)",
+              "אופציונלי: חופן אגוזי מלך קצוצים או שוקולד צ'יפס לקערה"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור מראש ל-170 מעלות ומשמנים היטב תבנית אינגליש קייק.",
+          "בקערה גדולה, טורפים את הביצים. מוסיפים בהדרגה ותוך כדי ערבוב את שמן הזית, הדבש (או המייפל), היוגורט (או החלב), הסודה לשתייה, המלח, הקינמון, אגוז המוסקט ותמצית הוניל. טורפים היטב במשך כ-2 דקות לקבלת בלילה אחידה ואוורירית.",
+          "מוסיפים לבלילה את הבננות המרוסקות ומערבבים קלות.",
+          "מוסיפים את הקמח המלא (ואת האגוזים הקצוצים או השוקולד צ'יפס אם בחרתם להוסיף) ומערבבים בעדינות בעזרת מרית/לקקן רק עד שהקמח נטמע כמעט לחלוטין בבלילה (נמנעים מערבוב יתר כדי לשמור על מרקם אוורירי).",
+          "יוצקים את התערובת לתבנית המשומנת, ומפזרים מעל בצורה אחידה את השקדים הפרוסים המולבנים.",
+          "אופים בתנור החם במשך 40–45 דקות, עד שכיכר הלחם מזהיבה יפה וקיסם הננעץ במרכזה יוצא יבש. מניחים להתקרר בתבנית כ-20 דקות לפני הפריסה וההגשה. בתאבון!"
+        ]
+      },
+      {
+        id: 48,
+        title: "עוגיות שוקולד צ'יפס קלות (10 דקות עבודה)",
+        category: "קינוחים ומתוקים",
+        meta: "10 דקות עבודה · 10–12 עוגיות",
+        ingredients: [
+          {
+            items: [
+              "100 גרם חמאה, רכה מאוד",
+              "90 גרם סוכר חום כהה",
+              "1 יחידה ביצה (L)",
+              "1 כפית תמצית וניל איכותית",
+              "210 גרם (½ 1 כוסות) קמח לבן מנופה",
+              "¼ כפית סודה לשתייה",
+              "½ כפית אבקת אפייה",
+              "½ כפית מלח",
+              "60 גרם שוקולד מריר קצוץ דק (או שוקולד צ'יפס)"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור מראש ל-170 מעלות ומרפדים תבנית תנור רחבה בנייר אפייה.",
+          "בקערת מיקסר עם וו גיטרה (או בקערה גדולה עם מיקסר ידני חשמלי) מניחים את החמאה הרכה, הסוכר החום הכהה, המלח ותמצית הוניל. מערבלים במהירות גבוהה עד שמתקבלת תערובת קרמית, חלקה ואוורירית מאוד.",
+          "מוסיפים את הביצה וממשיכים לערבל עד שהיא נטמעת לחלוטין בתוך הקרם.",
+          "מנמיכים את מהירות המיקסר, מוסיפים את הסודה לשתייה, אבקת האפייה והקמח ומערבלים רק עד שמתחילים להיווצר גושי בצק גדולים ורכים.",
+          "מוסיפים פנימה את חתיכות השוקולד הקצוץ (או השוקולד צ'יפס) ומערבלים עוד כמה שניות בודדות לפיזור אחיד בכל הבצק (מומלץ לשמור מעט חתיכות שוקולד בצד לקישוט מלמעלה).",
+          "יוצרים 10–12 כדורים שווים ועגולים מהבצק ומניחים אותם במרווחים גדולים על גבי תבנית האפייה. פוחסים אותם קלות ומקשטים את חלקם העליון בחתיכות השוקולד ששמרנו בצד.",
+          "אופים במשך כ-15 דקות עד שהעוגיות תופחות ומזהיבות בשוליהן אך עדיין רכות במרכזן. טיפ לשדרוג הקראנץ': אחרי 15 דקות אפשר לסובב את התבנית בתנור ולאפות עוד כ-5 דקות נוספות. מניחים להן להצטנן לחלוטין להתקשות לפני שזוללים!"
+        ]
+      },
+      {
+        id: 49,
+        title: "עוגת לימון נימוחה ועשירה לעצלניות",
+        category: "קינוחים ומתוקים",
+        ingredients: [
+          {
+            items: [
+              "170 גרם חמאה, בטמפרטורת החדר (רכה)",
+              "125 גרם סוכר לבן",
+              "4 יחידות ביצים",
+              "4 כפות מיץ לימון טרי וסחוט",
+              "2 כפות גרידת לימון דקה",
+              "220 גרם (¾ 1 כוסות) קמח לבן מנופה",
+              "½ 1 כפיות אבקת אפייה",
+              "½ כפית מלח",
+              "150 גרם (⅔ כוס) יוגורט יווני, שמנת חמוצה או יוגורט טבעי",
+              "1 כפית תמצית וניל איכותית"
+            ]
+          }
+        ],
+        instructions: [
+          "מחממים תנור מראש ל-160 מעלות. מרפדים תבנית אפייה מלבנית (בגודל של כ-24 על 12 ס\"מ) בנייר אפייה ומשמנים קלות.",
+          "בקערה בינונית מנפים יחד את הקמח, אבקת האפייה והמלח. מניחים בצד.",
+          "בקערה גדולה נפרדת, מערבבים היטב את החמאה הרכה, הסוכר וגרידת הלימון בעזרת מטרפה או מיקסר ידני, עד שמתקבלת תערובת קרמית, תפוחה וחיוורת.",
+          "מוסיפים את הביצים לתערובת החמאה - אחת בכל פעם, ומערבבים היטב לאחר כל הוספה עד שהביצה נבלעת לחלוטין בבלילה.",
+          "מוסיפים חצי מכמות תערובת הקמח היבשה ומערבבים בעדינות אך ורק עד לאיחוד קל.",
+          "מוסיפים פנימה את היוגורט (או השמנת החמוצה), מיץ הלימון ותמצית הוניל ומערבבים שוב עד שהם נטמעים בבלילה.",
+          "מוסיפים את יתרת תערובת הקמח ומערבבים בעזרת מרית בתנועות קיפול עדינות עד שמתקבלת תערובת חלקה ואחידה (לא לערבב יותר מדי כדי שהעוגה לא תצא דחוסה).",
+          "יוצקים את הבלילה החלקה לתוך תבנית האפייה המוכנה, ומיישרים את החלק העליון בעזרת מרית.",
+          "אופים בתנור החם במשך כ-50 דקות, או עד שהעוגה זהובה ויציבה, וקיסם הננעץ במרכזה יוצא נקי לחלוטין. מצננים היטב ופורסים לפרוסות דקות!"
+        ]
+      },
+      {
+        id: 50,
+        title: "וופל בלגי ביתי קלאסי ואוורירי",
+        category: "קינוחים ומתוקים",
+        meta: "כ-12 יחידות",
+        ingredients: [
+          {
+            items: [
+              "2 כוסות קמח לבן מנופה",
+              "1 כפית אבקת אפייה",
+              "3 כפות סוכר (סוכר חום עדיף למרקם קרמלי)",
+              "1 קורט מלח",
+              "80 גרם חמאה, מומסת ורכה",
+              "2 כוסות חלב, פושר קלות",
+              "3 יחידות ביצים",
+              "שמן או חמאה לשימון מכשיר הוופל"
+            ]
+          }
+        ],
+        instructions: [
+          "קערת היבשים: בקערה גדולה מערבבים יחד את כל החומרים היבשים: הקמח, אבקת האפייה, המלח והסוכר.",
+          "קערת הרטובים: בקערה נפרדת טורפים היטב את הביצים עם החמאה המומסת והחלב הפושר עד לקבלת בלילה אחידה.",
+          "מוסיפים בהדרגה את תערובת החומרים היבשים לתוך קערת החומרים הרטובים תוך כדי בחישה מתמדת בעזרת מטרפה, וממשיכים לערבב היטב עד שמתקבלת בלילה חלקה, אחידה וללא גושים כלל.",
+          "מניחים לבלילת הוופל לעמוד ולנוח בטמפרטורת החדר במשך כ-10 דקות (המנוחה עוזרת לקבלת וופל אוורירי במיוחד).",
+          "מחממים מכשיר וופל בלגי ביתי (מולטיקייק או מכשיר ייעודי) ומשמנים אותו מעט בעזרת ספריי שמן או מברשת עם מעט חמאה מומסת. נותנים למכשיר להגיע לחום מקסימלי.",
+          "כשהמכשיר חם מאוד, יוצקים בזהירות מהבלילה לתוך השקעים עד שהבלילה מגיעה כמעט עד לסוף השקע. סוגרים את המכשיר ואופים מספר דקות עד שהוופלים מזהיבים, מקבלים צבע שחום יפה ומרקם קריספי מבחוץ. מוציאים בזהירות ומגישים חם עם גלידת וניל, סירופ מייפל, שוקולד או פירות יער!"
+        ]
+      },
+      {
+        id: 51,
+        title: "דרנקי - לביבות תפוחי אדמה קלאסיות",
+        category: "קינוחים ומתוקים",
+        ingredients: [
+          {
+            items: [
+              "4 יחידות תפוחי אדמה בינוניים, קלופים",
+              "½ יחידה בצל לבן",
+              "1 יחידה ביצה (L) - שדרוג מומלץ ליציבות",
+              "1 כף קמח לבן - שדרוג מומלץ למרקם מושלם",
+              "מלח ופלפל שחור לפי הטעם",
+              "שמן צמחי לטיגון"
+            ]
+          }
+        ],
+        instructions: [
+          "מגררים את תפוחי האדמה והבצל על פומפייה בחורים הגסים (או הדקים, לפי המרקם המועדף עליכם).",
+          "מעבירים את הירקות המגוררים למסננת דקה או לחיתול בד, וסוחטים היטב-היטב בעזרת הידיים כדי להוציא כמה שיותר נוזלים. שלב זה קריטי לקבלת לביבות קריספיות שלא יתפרקו!",
+          "מעבירים את התערובת הסחוטה לקערה, מוסיפים את הביצה, הקמח, וממתבלים בנדיבות במלח ובפלפל שחור גרוס. מערבבים הכל במהירות עד לקבלת תערובת אחידה.",
+          "במחבת רחבה מחממים שמן בגובה של כחצי סנטימטר על אש בינונית-גבוהה.",
+          "כשהשמן חם, לוקחים חופן מהתערובת בעזרת כף, מניחים בזהירות בשמן ופוחסים קלות לקבלת לביבה שטוחה ויפה.",
+          "מטגנים במשך כ-4–5 דקות מכל צד, עד שהלביבות מקבלות צבע זהוב-שחום עמוק וקצוות קריספיים במיוחד.",
+          "מעבירים לצלחת עם נייר סופג ומגישים מיד חם-חם, לצד שמנת חמוצה (כמו בגרסה המסורתית המלוחה) או עם פיזור קל של סוכר/סירופ מייפל (לגרסה המתוקה)!"
+        ]
+      },
+      {
+        id: 52,
+        title: "חטיפי באונטי ביתיים (קוקוס ושוקולד מריר)",
+        category: "קינוחים ומתוקים",
+        ingredients: [
+          {
+            items: [
+              "70 גרם חמאה רגילה רכה (בטמפרטורת החדר)",
+              "70 גרם קוקוס טחון",
+              "90 גרם קמח קוקוס",
+              "400 גרם קרם קוקוס (22% שומן, פחית מלאה)",
+              "100 גרם סירופ מייפל טבעי או סילאן טבעי (70–80 גרם למתיקות עדינה יותר)",
+              "250 גרם שוקולד מריר (55% ומעלה)",
+              "30 גרם שמן קוקוס (כ-2 כפות)"
+            ]
+          }
+        ],
+        instructions: [
+          "בקערה גדולה מערבבים היטב את החמאה הרכה, קרם הקוקוס, המייפל (או הסילאן), הקוקוס הטחון וקמח הקוקוס עד לקבלת תערובת אחידה.",
+          "נותנים לתערובת לנוח כ-5–10 דקות כדי שקמח הקוקוס יספח את הנוזלים (אם התערובת רכה מדי לעיצוב מוסיפים 10–15 גרם קמח קוקוס; אם היא יבשה מדי מוסיפים מעט קרם קוקוס).",
+          "יוצרים מהתערובת מלבנים קטנים בצורת חטיפי באונטי (או כדורים) ומניחים על מגש מרופד בנייר אפייה.",
+          "מכניסים למקפיא למשך כ-30–40 דקות עד שהחטיפים יציבים וקרים מאוד.",
+          "ממיסים את השוקולד המריר יחד עם שמן הקוקוס בפולסים קצרים במיקרוגל (20–30 שניות בכל פעם תוך ערבוב) או על בן-מארי, עד לקבלת שוקולד חלק ומבריק.",
+          "מוציאים את החטיפים הקפואים מהמקפיא, טובלים כל חטיף בשוקולד המומס בעזרת מזלג, מנערים בעדינות מעודפים ומחזירים לנייר האפייה.",
+          "מעבירים למקרר או למקפיא למספר דקות להתייצבות סופית של הציפוי. שומרים בקופסה אטומה במקרר (או במקפיא לחטיף קראנצ'י במיוחד)."
+        ]
+      }
+    ];
+
+    /* =========================================
+       8. LOCAL STORAGE HELPERS (Safe Persistence)
+       ========================================= */
+    const STORAGE_KEYS = {
+      customRecipes: "ariel_recipes_custom_v2",
+      shoppingList: "ariel_shopping_list_v2",
+      msClientId: "ariel_ms_client_id",
+      msListId: "ariel_ms_list_id",
+      msToken: "ariel_ms_token",
+      msPkceVerifier: "ariel_ms_pkce_verifier",
+      msOAuthState: "ariel_ms_oauth_state"
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        // Storage unavailable (e.g., private mode) — keep working in memory
+      }
+    }
+
+    /* =========================================
+       9. APP STATE
+       ========================================= */
+    let customRecipes = loadJSON(STORAGE_KEYS.customRecipes, []);
+    let shoppingList = loadJSON(STORAGE_KEYS.shoppingList, []);
+    let activeView = "recipes"; // "recipes" | "shopping"
+    let activeCategory = "ALL";
+    let expandedCategory = null;
+    let searchQuery = "";
+    let currentModalRecipeId = null;
+    let confirmClearAll = false;
+    let confirmDeleteRecipe = false;
+    let toastTimer = null;
+
+    function getAllRecipes() {
+      return [...customRecipes, ...RECIPES];
+    }
+
+    /* =========================================
+       10. DOM REFERENCES
+       ========================================= */
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const menuToggleBtn = document.getElementById("menuToggleBtn");
+    const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
+
+    const navShoppingBtn = document.getElementById("navShoppingBtn");
+    const shoppingCountBadge = document.getElementById("shoppingCountBadge");
+    const categoryNav = document.getElementById("categoryNav");
+    const openAddRecipeBtn = document.getElementById("openAddRecipeBtn");
+    const mobileAddBtn = document.getElementById("mobileAddBtn");
+
+    const recipesView = document.getElementById("recipesView");
+    const shoppingView = document.getElementById("shoppingView");
+    const pageTitle = document.getElementById("pageTitle");
+    const recipeCount = document.getElementById("recipeCount");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const recipeGrid = document.getElementById("recipeGrid");
+    const emptyState = document.getElementById("emptyState");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+    const addTodoForm = document.getElementById("addTodoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const shoppingEmpty = document.getElementById("shoppingEmpty");
+    const shoppingSummaryBadge = document.getElementById("shoppingSummaryBadge");
+    const todoStatsText = document.getElementById("todoStatsText");
+    const copyListBtn = document.getElementById("copyListBtn");
+    const clearDoneBtn = document.getElementById("clearDoneBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const goToRecipesBtn = document.getElementById("goToRecipesBtn");
+
+    const bottomRecipesBtn = document.getElementById("bottomRecipesBtn");
+    const bottomShoppingBtn = document.getElementById("bottomShoppingBtn");
+    const bottomAddBtn = document.getElementById("bottomAddBtn");
+    const bottomShoppingBadge = document.getElementById("bottomShoppingBadge");
+
+    const recipeModalBackdrop = document.getElementById("recipeModalBackdrop");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalCustomBadge = document.getElementById("modalCustomBadge");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalNote = document.getElementById("modalNote");
+    const modalIngredients = document.getElementById("modalIngredients");
+    const modalInstructions = document.getElementById("modalInstructions");
+    const addAllIngredientsBtn = document.getElementById("addAllIngredientsBtn");
+    const customRecipeFooter = document.getElementById("customRecipeFooter");
+    const deleteCustomRecipeBtn = document.getElementById("deleteCustomRecipeBtn");
+    const closeRecipeModalBtn = document.getElementById("closeRecipeModalBtn");
+
+    const addRecipeBackdrop = document.getElementById("addRecipeBackdrop");
+    const addRecipeForm = document.getElementById("addRecipeForm");
+    const newTitle = document.getElementById("newTitle");
+    const newCategory = document.getElementById("newCategory");
+    const newMeta = document.getElementById("newMeta");
+    const newIngredients = document.getElementById("newIngredients");
+    const newInstructions = document.getElementById("newInstructions");
+    const addFormError = document.getElementById("addFormError");
+    const closeAddModalBtn = document.getElementById("closeAddModalBtn");
+    const cancelAddRecipeBtn = document.getElementById("cancelAddRecipeBtn");
+
+    const toastEl = document.getElementById("toast");
+
+    /* =========================================
+       11. UI HELPERS
+       ========================================= */
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2200);
+    }
+
+    function openSidebar() {
+      sidebar.classList.add("open");
+      sidebarBackdrop.classList.add("open");
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      sidebarBackdrop.classList.remove("open");
+    }
+
+    function syncBodyScroll() {
+      const anyOpen =
+        recipeModalBackdrop.classList.contains("open") ||
+        addRecipeBackdrop.classList.contains("open");
+      document.body.classList.toggle("modal-open", anyOpen);
+    }
+
+    function countIngredients(recipe) {
+      return recipe.ingredients.reduce((sum, g) => sum + g.items.length, 0);
+    }
+
+    function recipeMatchesQuery(recipe, query) {
+      if (!query) return true;
+      const q = query.trim().toLowerCase();
+      if (recipe.title.toLowerCase().includes(q)) return true;
+      if (recipe.category.toLowerCase().includes(q)) return true;
+      return recipe.ingredients.some((g) =>
+        g.items.some((item) => item.toLowerCase().includes(q))
+      );
+    }
+
+    function isIngredientInList(text) {
+      const norm = text.trim().toLowerCase();
+      return shoppingList.some((item) => item.text.trim().toLowerCase() === norm && !item.done);
+    }
+
+    /* =========================================
+       12. NAVIGATION & SIDEBAR RENDERING
+       ========================================= */
+    function updateShoppingBadges() {
+      const pending = shoppingList.filter((i) => !i.done).length;
+      shoppingCountBadge.textContent = String(pending);
+      shoppingCountBadge.classList.toggle("highlight", pending > 0);
+      if (pending > 0) {
+        bottomShoppingBadge.textContent = String(pending);
+        bottomShoppingBadge.style.display = "inline-block";
+      } else {
+        bottomShoppingBadge.style.display = "none";
+      }
+    }
+
+    function renderNavigation() {
+      const all = getAllRecipes();
+
+      // View buttons
+      navShoppingBtn.classList.toggle("active", activeView === "shopping");
+      bottomRecipesBtn.classList.toggle("active", activeView === "recipes");
+      bottomShoppingBtn.classList.toggle("active", activeView === "shopping");
+      updateShoppingBadges();
+
+      // Category buttons in sidebar
+      categoryNav.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `nav-item${activeView === "recipes" && activeCategory === "ALL" ? " active" : ""}`;
+      allBtn.innerHTML = `
+        <span class="nav-item-label"><span>📚</span><span class="nav-item-text">כל המתכונים</span></span>
+        <span class="nav-badge">${all.length}</span>
+      `;
+      allBtn.addEventListener("click", () => {
+        activeView = "recipes";
+        activeCategory = "ALL";
+        expandedCategory = null;
+        closeSidebar();
+        renderApp();
+      });
+      categoryNav.appendChild(allBtn);
+
+      const categoryIcons = {
+        "מרקים חמים ומזינים": "🍲",
+        "מנות ראשונות": "🥗",
+        "מנות עיקריות חגיגיות": "🍽️",
+        "רטבים ותוספות": "🥔",
+        "קינוחים ומתוקים": "🍰"
+      };
+
+      CATEGORIES.forEach((cat) => {
+        const catRecipes = all.filter((r) => r.category === cat);
+        const isActiveCat = activeView === "recipes" && activeCategory === cat;
+        const isExpanded = expandedCategory === cat;
+
+        const group = document.createElement("div");
+        group.className = "category-group";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `nav-item${isActiveCat ? " active" : ""}${isExpanded ? " expanded" : ""}`;
+        btn.setAttribute("aria-expanded", String(isExpanded));
+        btn.innerHTML = `
+          <span class="nav-item-label">
+            <span class="nav-chevron" aria-hidden="true">◂</span>
+            <span>${categoryIcons[cat] || "🍴"}</span>
+            <span class="nav-item-text">${cat}</span>
+          </span>
+          <span class="nav-badge">${catRecipes.length}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (expandedCategory === cat) {
+            expandedCategory = null;
+          } else {
+            expandedCategory = cat;
+          }
+          activeView = "recipes";
+          activeCategory = cat;
+          renderApp();
+        });
+        group.appendChild(btn);
+
+        const sublist = document.createElement("div");
+        sublist.className = `nav-sublist${isExpanded ? " open" : ""}`;
+        catRecipes.forEach((recipe) => {
+          const subBtn = document.createElement("button");
+          subBtn.type = "button";
+          subBtn.className = `nav-subitem${currentModalRecipeId === recipe.id ? " active" : ""}${recipe.isCustom ? " custom" : ""}`;
+          subBtn.textContent = recipe.title;
+          subBtn.addEventListener("click", () => {
+            activeView = "recipes";
+            activeCategory = cat;
+            expandedCategory = cat;
+            closeSidebar();
+            openRecipeModal(recipe.id);
+            renderApp();
+          });
+          sublist.appendChild(subBtn);
+        });
+        group.appendChild(sublist);
+
+        categoryNav.appendChild(group);
+      });
+    }
+
+    function renderApp() {
+      renderNavigation();
+      if (activeView === "shopping") {
+        recipesView.style.display = "none";
+        shoppingView.style.display = "block";
+        renderShoppingList();
+      } else {
+        shoppingView.style.display = "none";
+        recipesView.style.display = "block";
+        renderRecipes();
+      }
+    }
+
+    /* =========================================
+       13. RECIPES VIEW
+       ========================================= */
+    function renderRecipes() {
+      const all = getAllRecipes();
+      const filtered = all.filter((recipe) => {
+        const matchesCat = activeCategory === "ALL" || recipe.category === activeCategory;
+        return matchesCat && recipeMatchesQuery(recipe, searchQuery);
+      });
+
+      pageTitle.textContent = activeCategory === "ALL" ? "כל המתכונים" : activeCategory;
+      recipeCount.textContent = `${filtered.length} מתכונים`;
+      recipeGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      filtered.forEach((recipe) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "recipe-card";
+        card.addEventListener("click", () => openRecipeModal(recipe.id));
+
+        const ingCount = countIngredients(recipe);
+        const stepCount = recipe.instructions.length;
+        const customTag = recipe.isCustom ? `<span class="card-badge custom">שלך</span>` : "";
+        const metaExtra = recipe.meta ? `<span>${recipe.meta}</span>` : "";
+
+        card.innerHTML = `
+          <div class="card-badges">
+            <span class="card-badge">${recipe.category}</span>
+            ${customTag}
+          </div>
+          <h3 class="card-title">${recipe.title}</h3>
+          <div class="card-meta">
+            <span>${ingCount} מרכיבים</span>
+            <span>${stepCount} שלבים</span>
+            ${metaExtra}
+          </div>
+        `;
+        recipeGrid.appendChild(card);
+      });
+    }
+
+    /* =========================================
+       14. RECIPE DETAIL MODAL + ADD TO GROCERIES
+       ========================================= */
+    function addGroceryItem(text, sourceTitle = "") {
+      const clean = text.trim();
+      if (!clean) return false;
+      const exists = shoppingList.some(
+        (item) => item.text.trim().toLowerCase() === clean.toLowerCase() && !item.done
+      );
+      if (exists) return false;
+
+      shoppingList.unshift({
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        text: clean,
+        source: sourceTitle,
+        done: false
+      });
+      saveJSON(STORAGE_KEYS.shoppingList, shoppingList);
+      updateShoppingBadges();
+      return true;
+    }
+
+    function openRecipeModal(id) {
+      const recipe = getAllRecipes().find((r) => r.id === id);
+      if (!recipe) return;
+
+      currentModalRecipeId = recipe.id;
+      confirmDeleteRecipe = false;
+      deleteCustomRecipeBtn.textContent = "🗑 מחק מתכון";
+
+      modalBadge.textContent = recipe.category;
+      modalCustomBadge.style.display = recipe.isCustom ? "inline-block" : "none";
+      modalTitle.textContent = recipe.title;
+
+      if (recipe.meta) {
+        modalNote.textContent = recipe.meta;
+        modalNote.style.display = "block";
+      } else {
+        modalNote.style.display = "none";
+      }
+
+      modalIngredients.innerHTML = "";
+      recipe.ingredients.forEach((group) => {
+        if (group.section) {
+          const h4 = document.createElement("h4");
+          h4.className = "ingredient-group-title";
+          h4.textContent = group.section;
+          modalIngredients.appendChild(h4);
+        }
+        const ul = document.createElement("ul");
+        ul.className = "ingredient-list";
+        group.items.forEach((itemText) => {
+          const li = document.createElement("li");
+          li.className = "ingredient-row";
+
+          const span = document.createElement("span");
+          span.textContent = itemText;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const alreadyAdded = isIngredientInList(itemText);
+          btn.className = `add-ing-btn${alreadyAdded ? " added" : ""}`;
+          btn.textContent = alreadyAdded ? "✓ ברשימה" : "＋ לרשימה";
+          btn.addEventListener("click", () => {
+            const added = addGroceryItem(itemText, recipe.title);
+            if (added) {
+              btn.classList.add("added");
+              btn.textContent = "✓ ברשימה";
+              showToast("נוסף לרשימת הקניות");
+            } else {
+              showToast("כבר נמצא ברשימת הקניות");
+            }
+          });
+
+          li.appendChild(span);
+          li.appendChild(btn);
+          ul.appendChild(li);
+        });
+        modalIngredients.appendChild(ul);
+      });
+
+      modalInstructions.innerHTML = "";
+      recipe.instructions.forEach((step) => {
+        const li = document.createElement("li");
+        li.textContent = step;
+        modalInstructions.appendChild(li);
+      });
+
+      customRecipeFooter.style.display = recipe.isCustom ? "flex" : "none";
+
+      recipeModalBackdrop.classList.add("open");
+      syncBodyScroll();
+      closeRecipeModalBtn.focus();
+    }
+
+    function closeRecipeModal() {
+      recipeModalBackdrop.classList.remove("open");
+      currentModalRecipeId = null;
+      confirmDeleteRecipe = false;
+      syncBodyScroll();
+      renderNavigation();
+    }
+
+    addAllIngredientsBtn.addEventListener("click", () => {
+      const recipe = getAllRecipes().find((r) => r.id === currentModalRecipeId);
+      if (!recipe) return;
+      let addedCount = 0;
+      recipe.ingredients.forEach((group) => {
+        group.items.forEach((item) => {
+          if (addGroceryItem(item, recipe.title)) addedCount++;
+        });
+      });
+      modalIngredients.querySelectorAll(".add-ing-btn").forEach((btn) => {
+        btn.classList.add("added");
+        btn.textContent = "✓ ברשימה";
+      });
+      showToast(
+        addedCount > 0
+          ? `נוספו ${addedCount} מרכיבים לרשימת הקניות`
+          : "כל המרכיבים כבר ברשימת הקניות"
+      );
+    });
+
+    deleteCustomRecipeBtn.addEventListener("click", () => {
+      if (!confirmDeleteRecipe) {
+        confirmDeleteRecipe = true;
+        deleteCustomRecipeBtn.textContent = "לחץ שוב לאישור מחיקה";
+        return;
+      }
+      customRecipes = customRecipes.filter((r) => r.id !== currentModalRecipeId);
+      saveJSON(STORAGE_KEYS.customRecipes, customRecipes);
+      closeRecipeModal();
+      renderApp();
+      showToast("המתכון נמחק");
+    });
+
+    /* =========================================
+       15. SHOPPING / TO-DO LIST VIEW
+       ========================================= */
+    function renderShoppingList() {
+      const total = shoppingList.length;
+      const pending = shoppingList.filter((i) => !i.done).length;
+      const doneCount = total - pending;
+
+      shoppingSummaryBadge.textContent = `${total} פריטים`;
+      todoStatsText.textContent = `${pending} ממתינים לקנייה · ${doneCount} סומנו`;
+      confirmClearAll = false;
+      clearAllBtn.textContent = "נקה הכל";
+      clearDoneBtn.disabled = doneCount === 0;
+      clearAllBtn.disabled = total === 0;
+      copyListBtn.disabled = pending === 0 && total === 0;
+
+      todoList.innerHTML = "";
+      if (total === 0) {
+        shoppingEmpty.style.display = "block";
+        return;
+      }
+      shoppingEmpty.style.display = "none";
+
+      shoppingList.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = `todo-item${item.done ? " done" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-checkbox";
+        checkbox.checked = item.done;
+        checkbox.setAttribute("aria-label", `סמן ${item.text}`);
+        checkbox.addEventListener("change", () => toggleTodoItem(item.id));
+
+        const content = document.createElement("div");
+        content.className = "todo-content";
+        content.addEventListener("click", () => toggleTodoItem(item.id));
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "todo-text";
+        textSpan.textContent = item.text;
+        content.appendChild(textSpan);
+
+        if (item.source) {
+          const srcSpan = document.createElement("span");
+          srcSpan.className = "todo-source";
+          srcSpan.textContent = `מתוך: ${item.source}`;
+          content.appendChild(srcSpan);
+        }
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "todo-remove";
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", `הסר ${item.text}`);
+        removeBtn.addEventListener("click", () => {
+          shoppingList = shoppingList.filter((i) => i.id !== item.id);
+          saveJSON(STORAGE_KEYS.shoppingList, shoppingList);
+          updateShoppingBadges();
+          renderShoppingList();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(content);
+        li.appendChild(removeBtn);
+        todoList.appendChild(li);
+      });
+    }
+
+    function toggleTodoItem(id) {
+      shoppingList = shoppingList.map((item) =>
+        item.id === id ? { ...item, done: !item.done } : item
+      );
+      saveJSON(STORAGE_KEYS.shoppingList, shoppingList);
+      updateShoppingBadges();
+      renderShoppingList();
+    }
+
+    addTodoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = todoInput.value.trim();
+      if (!val) return;
+      const added = addGroceryItem(val, "נוסף ידנית");
+      if (added) {
+        todoInput.value = "";
+        renderShoppingList();
+        showToast("נוסף לרשימת הקניות");
+      } else {
+        showToast("הפריט כבר קיים ברשימה");
+      }
+    });
+
+    clearDoneBtn.addEventListener("click", () => {
+      shoppingList = shoppingList.filter((i) => !i.done);
+      saveJSON(STORAGE_KEYS.shoppingList, shoppingList);
+      updateShoppingBadges();
+      renderShoppingList();
+      showToast("פריטים מסומנים הוסרו");
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (!confirmClearAll) {
+        confirmClearAll = true;
+        clearAllBtn.textContent = "בטוח? לחץ שוב";
+        return;
+      }
+      shoppingList = [];
+      saveJSON(STORAGE_KEYS.shoppingList, shoppingList);
+      updateShoppingBadges();
+      renderShoppingList();
+      showToast("הרשימה נוקתה");
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("הרשימה הועתקה! אפשר להדביק ב-To Do");
+      } catch (err) {
+        showToast("לא ניתן להעתיק כרגע");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getExportableShoppingText() {
+      const pendingItems = shoppingList.filter((i) => !i.done);
+      const sourceItems = pendingItems.length > 0 ? pendingItems : shoppingList;
+      return sourceItems.map((i) => i.text.trim()).filter(Boolean).join("\n");
+    }
+
+    copyListBtn.addEventListener("click", () => {
+      const text = getExportableShoppingText();
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("הועתק! אפשר להדביק ישר לרשימה המשותפת ב-To Do"),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    const shareListBtn = document.getElementById("shareListBtn");
+    shareListBtn.addEventListener("click", () => {
+      const text = getExportableShoppingText();
+      if (!text) {
+        showToast("אין פריטים לשיתוף");
+        return;
+      }
+      if (navigator.share) {
+        navigator.share({ title: "רשימת קניות", text }).catch(() => {});
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    /* =========================================
+       16. ADD NEW RECIPE MODAL
+       ========================================= */
+    function populateCategorySelect() {
+      newCategory.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        newCategory.appendChild(opt);
+      });
+    }
+
+    function openAddRecipeModal() {
+      closeSidebar();
+      addFormError.classList.remove("visible");
+      addFormError.textContent = "";
+      addRecipeForm.reset();
+      if (activeCategory !== "ALL") {
+        newCategory.value = activeCategory;
+      }
+      addRecipeBackdrop.classList.add("open");
+      syncBodyScroll();
+      newTitle.focus();
+    }
+
+    function closeAddRecipeModal() {
+      addRecipeBackdrop.classList.remove("open");
+      syncBodyScroll();
+    }
+
+    addRecipeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = newTitle.value.trim();
+      const category = newCategory.value;
+      const meta = newMeta.value.trim();
+      const ingredients = newIngredients.value
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const instructions = newInstructions.value
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      if (!title || ingredients.length === 0 || instructions.length === 0) {
+        addFormError.textContent = "נא למלא שם מתכון, לפחות מרכיב אחד ולפחות שלב הכנה אחד.";
+        addFormError.classList.add("visible");
+        return;
+      }
+
+      const newRecipe = {
+        id: Date.now(),
+        title,
+        category,
+        meta: meta || undefined,
+        isCustom: true,
+        ingredients: [{ items: ingredients }],
+        instructions
+      };
+
+      customRecipes.unshift(newRecipe);
+      saveJSON(STORAGE_KEYS.customRecipes, customRecipes);
+      closeAddRecipeModal();
+
+      activeView = "recipes";
+      activeCategory = category;
+      expandedCategory = category;
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.remove("visible");
+      renderApp();
+      showToast("המתכון החדש נשמר!");
+    });
+
+    /* =========================================
+       17. EVENT LISTENERS & INIT
+       ========================================= */
+    menuToggleBtn.addEventListener("click", openSidebar);
+    sidebarCloseBtn.addEventListener("click", closeSidebar);
+    sidebarBackdrop.addEventListener("click", closeSidebar);
+
+    navShoppingBtn.addEventListener("click", () => {
+      activeView = "shopping";
+      closeSidebar();
+      renderApp();
+    });
+
+    goToRecipesBtn.addEventListener("click", () => {
+      activeView = "recipes";
+      renderApp();
+    });
+
+    bottomRecipesBtn.addEventListener("click", () => {
+      activeView = "recipes";
+      renderApp();
+    });
+
+    bottomShoppingBtn.addEventListener("click", () => {
+      activeView = "shopping";
+      renderApp();
+    });
+
+    bottomAddBtn.addEventListener("click", openAddRecipeModal);
+    openAddRecipeBtn.addEventListener("click", openAddRecipeModal);
+    mobileAddBtn.addEventListener("click", openAddRecipeModal);
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle("visible", searchQuery.length > 0);
+      renderRecipes();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.remove("visible");
+      searchInput.focus();
+      renderRecipes();
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+      activeCategory = "ALL";
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.remove("visible");
+      renderApp();
+    });
+
+    closeRecipeModalBtn.addEventListener("click", closeRecipeModal);
+    recipeModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === recipeModalBackdrop) closeRecipeModal();
+    });
+
+    closeAddModalBtn.addEventListener("click", closeAddRecipeModal);
+    cancelAddRecipeBtn.addEventListener("click", closeAddRecipeModal);
+    addRecipeBackdrop.addEventListener("click", (e) => {
+      if (e.target === addRecipeBackdrop) closeAddRecipeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (recipeModalBackdrop.classList.contains("open")) closeRecipeModal();
+        if (addRecipeBackdrop.classList.contains("open")) closeAddRecipeModal();
+        closeSidebar();
+      }
+    });
+
+    /* =========================================
+       18. MICROSOFT TO DO SYNC (OAuth 2.0 PKCE)
+       ========================================= */
+    const MS_AUTHORITY = "https://login.microsoftonline.com/consumers/oauth2/v2.0";
+    const MS_GRAPH = "https://graph.microsoft.com/v1.0";
+    const MS_SCOPES = "openid profile offline_access Tasks.ReadWrite Tasks.ReadWrite.Shared";
+
+    const msStatusPill = document.getElementById("msStatusPill");
+    const msDisconnectedPane = document.getElementById("msDisconnectedPane");
+    const msConnectedPane = document.getElementById("msConnectedPane");
+    const msClientIdInput = document.getElementById("msClientIdInput");
+    const msConnectBtn = document.getElementById("msConnectBtn");
+    const msRedirectUriText = document.getElementById("msRedirectUriText");
+    const msCopyRedirectBtn = document.getElementById("msCopyRedirectBtn");
+    const msListSelect = document.getElementById("msListSelect");
+    const msSendBtn = document.getElementById("msSendBtn");
+    const msRefreshListsBtn = document.getElementById("msRefreshListsBtn");
+    const msDisconnectBtn = document.getElementById("msDisconnectBtn");
+    const msFeedback = document.getElementById("msFeedback");
+
+    function getMsRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function setMsFeedback(msg, isError = false) {
+      if (!msg) {
+        msFeedback.className = "ms-sync-feedback";
+        msFeedback.textContent = "";
+        return;
+      }
+      msFeedback.textContent = msg;
+      msFeedback.className = `ms-sync-feedback visible${isError ? " error" : ""}`;
+    }
+
+    function base64UrlEncode(bytes) {
+      let binary = "";
+      bytes.forEach((b) => (binary += String.fromCharCode(b)));
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function randomString(len = 64) {
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return base64UrlEncode(arr);
+    }
+
+    async function sha256Base64Url(input) {
+      const data = new TextEncoder().encode(input);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return base64UrlEncode(new Uint8Array(digest));
+    }
+
+    function getStoredMsToken() {
+      const tokenObj = loadJSON(STORAGE_KEYS.msToken, null);
+      if (!tokenObj || !tokenObj.access_token) return null;
+      return tokenObj;
+    }
+
+    function clearMsAuth() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.msToken);
+        localStorage.removeItem(STORAGE_KEYS.msPkceVerifier);
+        localStorage.removeItem(STORAGE_KEYS.msOAuthState);
+      } catch (err) {}
+      updateMsUi();
+    }
+
+    function updateMsUi() {
+      msRedirectUriText.textContent = getMsRedirectUri();
+      const savedClientId = loadJSON(STORAGE_KEYS.msClientId, "");
+      if (savedClientId && !msClientIdInput.value) {
+        msClientIdInput.value = savedClientId;
+      }
+      const token = getStoredMsToken();
+      if (token) {
+        msStatusPill.textContent = "מחובר ✓";
+        msStatusPill.classList.add("connected");
+        msDisconnectedPane.style.display = "none";
+        msConnectedPane.style.display = "block";
+      } else {
+        msStatusPill.textContent = "לא מחובר";
+        msStatusPill.classList.remove("connected");
+        msDisconnectedPane.style.display = "block";
+        msConnectedPane.style.display = "none";
+      }
+    }
+
+    async function msFetch(endpoint, options = {}) {
+      const token = getStoredMsToken();
+      if (!token) throw new Error("לא מחובר ל-Microsoft");
+      const res = await fetch(`${MS_GRAPH}${endpoint}`, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${token.access_token}`,
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401) {
+        clearMsAuth();
+        throw new Error("פג תוקף החיבור. לחץ 'התחבר ל-Microsoft' שוב.");
+      }
+      if (!res.ok) {
+        const errBody = await res.text();
+        throw new Error(`שגיאת Microsoft Graph (${res.status}): ${errBody.slice(0, 120)}`);
+      }
+      return res.json();
+    }
+
+    async function loadMsTodoLists() {
+      msListSelect.innerHTML = `<option value="">טוען רשימות...</option>`;
+      try {
+        const data = await msFetch("/me/todo/lists");
+        const lists = data.value || [];
+        msListSelect.innerHTML = "";
+        if (lists.length === 0) {
+          msListSelect.innerHTML = `<option value="">לא נמצאו רשימות</option>`;
+          return;
+        }
+        const savedListId = loadJSON(STORAGE_KEYS.msListId, "");
+        lists.forEach((list) => {
+          const opt = document.createElement("option");
+          opt.value = list.id;
+          opt.textContent = list.isShared ? `👥 ${list.displayName} (משותפת)` : list.displayName;
+          if (list.id === savedListId) opt.selected = true;
+          msListSelect.appendChild(opt);
+        });
+        if (!savedListId && lists[0]) {
+          saveJSON(STORAGE_KEYS.msListId, lists[0].id);
+        }
+        setMsFeedback(`נטענו ${lists.length} רשימות מ-Microsoft To Do.`);
+      } catch (err) {
+        setMsFeedback(err.message, true);
+      }
+    }
+
+    async function startMsLogin() {
+      const clientId = msClientIdInput.value.trim();
+      if (!clientId) {
+        setMsFeedback("נא להדביק Client ID מאפליקציית Microsoft Entra לפני ההתחברות.", true);
+        msClientIdInput.focus();
+        return;
+      }
+      if (!window.location.protocol.startsWith("https")) {
+        setMsFeedback("כדי להתחבר ל-Microsoft צריך להעלות את הקובץ ל-GitHub Pages (כתובת https).", true);
+        return;
+      }
+      saveJSON(STORAGE_KEYS.msClientId, clientId);
+      const verifier = randomString(48);
+      const challenge = await sha256Base64Url(verifier);
+      const state = randomString(16);
+      saveJSON(STORAGE_KEYS.msPkceVerifier, verifier);
+      saveJSON(STORAGE_KEYS.msOAuthState, state);
+
+      const params = new URLSearchParams({
+        client_id: clientId,
+        response_type: "code",
+        redirect_uri: getMsRedirectUri(),
+        response_mode: "query",
+        scope: MS_SCOPES,
+        code_challenge: challenge,
+        code_challenge_method: "S256",
+        state
+      });
+      window.location.href = `${MS_AUTHORITY}/authorize?${params.toString()}`;
+    }
+
+    async function handleMsOAuthCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const returnedState = params.get("state");
+      const oauthError = params.get("error_description") || params.get("error");
+
+      if (oauthError) {
+        setMsFeedback(`ההתחברות נכשלה: ${oauthError}`, true);
+        window.history.replaceState({}, document.title, getMsRedirectUri());
+        return;
+      }
+      if (!code) return;
+
+      const savedState = loadJSON(STORAGE_KEYS.msOAuthState, "");
+      const verifier = loadJSON(STORAGE_KEYS.msPkceVerifier, "");
+      const clientId = loadJSON(STORAGE_KEYS.msClientId, "");
+
+      if (!savedState || returnedState !== savedState || !verifier || !clientId) {
+        setMsFeedback("אימות אבטחה (state) נכשל. נסה להתחבר שוב.", true);
+        window.history.replaceState({}, document.title, getMsRedirectUri());
+        return;
+      }
+
+      try {
+        const res = await fetch(`${MS_AUTHORITY}/token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            client_id: clientId,
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: getMsRedirectUri(),
+            code_verifier: verifier,
+            scope: MS_SCOPES
+          })
+        });
+        const tokenData = await res.json();
+        if (!res.ok || !tokenData.access_token) {
+          throw new Error(tokenData.error_description || "לא התקבל אסימון גישה");
+        }
+        saveJSON(STORAGE_KEYS.msToken, {
+          access_token: tokenData.access_token,
+          refresh_token: tokenData.refresh_token || null,
+          saved_at: Date.now()
+        });
+        window.history.replaceState({}, document.title, getMsRedirectUri());
+        activeView = "shopping";
+        renderApp();
+        updateMsUi();
+        await loadMsTodoLists();
+        showToast("מחובר ל-Microsoft To Do!");
+      } catch (err) {
+        setMsFeedback(`שגיאת התחברות: ${err.message}`, true);
+        window.history.replaceState({}, document.title, getMsRedirectUri());
+      }
+    }
+
+    async function sendItemsToMsTodo() {
+      const listId = msListSelect.value;
+      if (!listId) {
+        setMsFeedback("בחר רשימה תחילה.", true);
+        return;
+      }
+      const pending = shoppingList.filter((i) => !i.done);
+      if (pending.length === 0) {
+        setMsFeedback("אין פריטים ממתינים לשליחה.", true);
+        return;
+      }
+
+      msSendBtn.disabled = true;
+      msSendBtn.textContent = "שולח...";
+      let sent = 0;
+      let failed = 0;
+
+      for (const item of pending) {
+        try {
+          await msFetch(`/me/todo/lists/${encodeURIComponent(listId)}/tasks`, {
+            method: "POST",
+            body: JSON.stringify({
+              title: item.text,
+              body: item.source
+                ? { content: `מתוך: ${item.source}`, contentType: "text" }
+                : undefined
+            })
+          });
+          sent++;
+        } catch (err) {
+          failed++;
+        }
+      }
+
+      msSendBtn.disabled = false;
+      msSendBtn.textContent = "שלח הכל ל-To Do";
+      if (failed === 0) {
+        setMsFeedback(`נשלחו בהצלחה ${sent} פריטים לרשימה המשותפת ב-To Do!`);
+        showToast(`נשלחו ${sent} פריטים ל-To Do`);
+      } else {
+        setMsFeedback(`נשלחו ${sent} פריטים, ${failed} נכשלו.`, true);
+      }
+    }
+
+    msCopyRedirectBtn.addEventListener("click", () => {
+      const uri = getMsRedirectUri();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(uri).then(
+          () => showToast("Redirect URI הועתק"),
+          () => fallbackCopy(uri)
+        );
+      } else {
+        fallbackCopy(uri);
+      }
+    });
+
+    msConnectBtn.addEventListener("click", startMsLogin);
+    msDisconnectBtn.addEventListener("click", () => {
+      clearMsAuth();
+      setMsFeedback("התנתקת מ-Microsoft To Do.");
+    });
+    msRefreshListsBtn.addEventListener("click", loadMsTodoLists);
+    msListSelect.addEventListener("change", () => {
+      saveJSON(STORAGE_KEYS.msListId, msListSelect.value);
+    });
+    msSendBtn.addEventListener("click", sendItemsToMsTodo);
+
+    populateCategorySelect();
+    updateMsUi();
+    renderApp();
+    handleMsOAuthCallback();
+    if (getStoredMsToken()) {
+      loadMsTodoLists();
+    }
+
+    // Register Service Worker for Android PWA offline install (only when hosted on https)
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
