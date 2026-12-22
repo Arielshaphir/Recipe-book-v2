@@ -1,4 +1,4 @@
-const CACHE_NAME = "ariel-recipes-v1";
+const CACHE_NAME = "ariel-recipes-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
