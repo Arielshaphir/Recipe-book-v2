@@ -1,0 +1,21 @@
+{
+  "name": "ספר המתכונים של אריאל",
+  "short_name": "המתכונים שלי",
+  "description": "אוסף מתכונים ביתי עם חיפוש, תפריט צד, רשימת קניות וסנכרון ל-Microsoft To Do",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "he",
+  "dir": "rtl",
+  "background_color": "#faf7f2",
+  "theme_color": "#c25e3c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
