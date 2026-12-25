@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="המתכונים שלי" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>ספר המתכונים של אריאל</title>
   <style>
     /* =========================================
@@ -1094,6 +1095,268 @@
       display: block;
     }
 
+    /* =========================================
+       CIRCULAR COOKING TIMER (Rotary Dial)
+       ========================================= */
+    .timer-panel {
+      background: #faf9f7;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 20px 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .dial-stage {
+      position: relative;
+      width: 286px;
+      height: 286px;
+      border-radius: 50%;
+      background: #f5f2ed;
+      box-shadow:
+        12px 12px 26px rgba(42, 36, 31, 0.08),
+        -10px -10px 24px rgba(255, 255, 255, 0.92),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .dial-track {
+      fill: none;
+      stroke: #e9e3da;
+      stroke-width: 24;
+    }
+
+    .dial-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 24;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease;
+    }
+
+    .dial-progress.running {
+      stroke: var(--accent);
+    }
+
+    .dial-progress.finished {
+      stroke: var(--green);
+    }
+
+    .dial-inner-disc {
+      position: relative;
+      width: 188px;
+      height: 188px;
+      border-radius: 50%;
+      background: #fffdfb;
+      box-shadow:
+        0 10px 26px rgba(42, 36, 31, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .dial-mark {
+      position: absolute;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .dial-mark.m0 { top: 14px; left: 50%; transform: translateX(-50%); }
+    .dial-mark.m15 { right: 16px; top: 50%; transform: translateY(-50%); }
+    .dial-mark.m30 { bottom: 14px; left: 50%; transform: translateX(-50%); }
+    .dial-mark.m45 { left: 16px; top: 50%; transform: translateY(-50%); }
+
+    .dial-power-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid #f0e4d8;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1.55rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 6px 20px rgba(194, 94, 60, 0.16),
+        inset 0 -2px 6px rgba(42, 36, 31, 0.04);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .dial-power-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .dial-power-btn.running {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 8px 26px rgba(194, 94, 60, 0.42);
+    }
+
+    .dial-power-btn.finished {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+      animation: pulseDone 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseDone {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .dial-knob {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #efe7dd;
+      box-shadow: 0 4px 12px rgba(42, 36, 31, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: grab;
+      z-index: 4;
+      touch-action: none;
+    }
+
+    .dial-knob:active {
+      cursor: grabbing;
+      transform: scale(1.08);
+    }
+
+    .timer-readout-block {
+      text-align: center;
+    }
+
+    .timer-time {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .timer-status-text {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .timer-status-text.running {
+      color: var(--accent-dark);
+    }
+
+    .timer-status-text.finished {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .timer-presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    .timer-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* Floating Mini-Timer Pill */
+    .floating-timer {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(42, 36, 31, 0.28);
+      cursor: pointer;
+      z-index: 90;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .floating-timer.visible {
+      display: inline-flex;
+    }
+
+    .floating-timer.finished {
+      background: var(--green);
+      animation: pulseDone 0.9s ease-in-out infinite alternate;
+    }
+
+    @media (max-width: 860px) {
+      .floating-timer {
+        bottom: 76px;
+        left: 14px;
+      }
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -1239,6 +1502,10 @@
           <span class="nav-item-label"><span>🛒</span><span class="nav-item-text">רשימת קניות</span></span>
           <span id="shoppingCountBadge" class="nav-badge">0</span>
         </button>
+        <button id="navTimerBtn" class="nav-item" type="button">
+          <span class="nav-item-label"><span>⏱</span><span class="nav-item-text">שעון בישול</span></span>
+          <span id="sidebarTimerBadge" class="nav-badge" style="direction: ltr;">00:00</span>
+        </button>
       </nav>
 
       <div class="sidebar-section-label">קטגוריות מתכונים</div>
@@ -1251,7 +1518,7 @@
 
       <button id="wakeLockBtn" class="wake-toggle" type="button" aria-pressed="true">
         <span>☀️ השאר מסך דולק</span>
-        <span id="wakeLockStatus" class="nav-badge">פעיל</span>
+        <span id="wakeLockStatus" class="nav-badge">דלוק</span>
       </button>
 
       <div class="sidebar-footer">
@@ -1370,6 +1637,65 @@
             </div>
           </div>
         </section>
+
+        <!-- VIEW 3: CIRCULAR COOKING TIMER -->
+        <section id="timerView" style="display: none;">
+          <div class="page-header">
+            <h2 class="page-title">שעון בישול</h2>
+            <span class="recipe-count">סובב לכמה שעות או חבר כפתורים</span>
+          </div>
+
+          <div class="timer-panel">
+            <div id="dialStage" class="dial-stage" aria-label="חוגת טיימר עגולה">
+              <svg class="dial-svg" viewBox="0 0 286 286" aria-hidden="true">
+                <circle class="dial-track" cx="143" cy="143" r="118"></circle>
+                <circle id="dialProgress" class="dial-progress" cx="143" cy="143" r="118" transform="rotate(-90 143 143)"></circle>
+              </svg>
+
+              <div class="dial-inner-disc">
+                <span class="dial-mark m0">0</span>
+                <span class="dial-mark m15">15</span>
+                <span class="dial-mark m30">30</span>
+                <span class="dial-mark m45">45</span>
+
+                <button id="dialPowerBtn" class="dial-power-btn" type="button" aria-label="הפעל או השהה טיימר">
+                  <svg id="dialCenterIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="13" r="8"></circle>
+                    <path d="M12 9v4l2.5 2.5"></path>
+                    <path d="M9 2h6"></path>
+                    <path d="M19 5l1.5 1.5"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div id="dialKnob" class="dial-knob" role="slider" aria-label="דקות בטיימר" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0" tabindex="0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="timer-readout-block">
+              <div id="timerDisplay" class="timer-time">00:00</div>
+              <div id="timerStatusText" class="timer-status-text">גרור לסיבוב מלא כדי להוסיף שעה, או לחץ על כמה כפתורים</div>
+            </div>
+
+            <div class="timer-presets">
+              <button class="preset-chip" type="button" data-minutes="1">＋1 דק׳</button>
+              <button class="preset-chip" type="button" data-minutes="5">＋5 דק׳</button>
+              <button class="preset-chip" type="button" data-minutes="10">＋10 דק׳</button>
+              <button class="preset-chip" type="button" data-minutes="15">＋15 דק׳</button>
+              <button class="preset-chip" type="button" data-minutes="20">＋20 דק׳</button>
+              <button class="preset-chip" type="button" data-minutes="30">＋30 דק׳</button>
+              <button class="preset-chip" type="button" data-minutes="60">＋שעה</button>
+            </div>
+
+            <div class="timer-controls-row">
+              <button id="timerTestSoundBtn" class="btn btn-secondary" type="button">🔔 בדוק צליל</button>
+              <button id="timerResetBtn" class="btn btn-danger" type="button">איפוס</button>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -1384,6 +1710,10 @@
       <span>🛒</span>
       <span>קניות</span>
       <span id="bottomShoppingBadge" class="bottom-badge" style="display: none;">0</span>
+    </button>
+    <button id="bottomTimerBtn" class="bottom-nav-btn" type="button">
+      <span>⏱</span>
+      <span>טיימר</span>
     </button>
     <button id="bottomAddBtn" class="bottom-nav-btn" type="button">
       <span>＋</span>
@@ -1477,6 +1807,9 @@
       </div>
     </div>
   </div>
+
+  <!-- FLOATING MINI TIMER -->
+  <button id="floatingTimerPill" class="floating-timer" type="button" aria-label="חזור לטיימר">⏱ <span id="floatingTimerText">00:00</span></button>
 
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -3103,6 +3436,10 @@
     const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
 
     const navShoppingBtn = document.getElementById("navShoppingBtn");
+    const navTimerBtn = document.getElementById("navTimerBtn");
+    const sidebarTimerBadge = document.getElementById("sidebarTimerBadge");
+    const timerView = document.getElementById("timerView");
+    const bottomTimerBtn = document.getElementById("bottomTimerBtn");
     const shoppingCountBadge = document.getElementById("shoppingCountBadge");
     const categoryNav = document.getElementById("categoryNav");
     const openAddRecipeBtn = document.getElementById("openAddRecipeBtn");
@@ -3227,8 +3564,10 @@
 
       // View buttons
       navShoppingBtn.classList.toggle("active", activeView === "shopping");
+      navTimerBtn.classList.toggle("active", activeView === "timer");
       bottomRecipesBtn.classList.toggle("active", activeView === "recipes");
       bottomShoppingBtn.classList.toggle("active", activeView === "shopping");
+      bottomTimerBtn.classList.toggle("active", activeView === "timer");
       updateShoppingBadges();
 
       // Category buttons in sidebar
@@ -3315,15 +3654,15 @@
 
     function renderApp() {
       renderNavigation();
+      recipesView.style.display = activeView === "recipes" ? "block" : "none";
+      shoppingView.style.display = activeView === "shopping" ? "block" : "none";
+      timerView.style.display = activeView === "timer" ? "block" : "none";
       if (activeView === "shopping") {
-        recipesView.style.display = "none";
-        shoppingView.style.display = "block";
         renderShoppingList();
-      } else {
-        shoppingView.style.display = "none";
-        recipesView.style.display = "block";
+      } else if (activeView === "recipes") {
         renderRecipes();
       }
+      if (window.__timerReady) updateFloatingTimer();
     }
 
     /* =========================================
@@ -4136,11 +4475,7 @@
       }
       wakeLockBtn.classList.toggle("active", keepScreenOn);
       wakeLockBtn.setAttribute("aria-pressed", String(keepScreenOn));
-      if (!keepScreenOn) {
-        wakeLockStatus.textContent = "כבוי";
-      } else {
-        wakeLockStatus.textContent = isLocked ? "פעיל" : "מוכן";
-      }
+      wakeLockStatus.textContent = keepScreenOn ? "דלוק" : "כבוי";
     }
 
     async function requestWakeLock() {
@@ -4193,6 +4528,384 @@
     });
 
     requestWakeLock();
+
+        /* =========================================
+       20. CIRCULAR ROTARY DIAL COOKING TIMER
+       ========================================= */
+    const dialStage = document.getElementById("dialStage");
+    const dialProgress = document.getElementById("dialProgress");
+    const dialKnob = document.getElementById("dialKnob");
+    const dialPowerBtn = document.getElementById("dialPowerBtn");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerStatusText = document.getElementById("timerStatusText");
+    const timerTestSoundBtn = document.getElementById("timerTestSoundBtn");
+    const timerResetBtn = document.getElementById("timerResetBtn");
+    const floatingTimerPill = document.getElementById("floatingTimerPill");
+    const floatingTimerText = document.getElementById("floatingTimerText");
+
+    const DIAL_RADIUS = 118;
+    const DIAL_CENTER = 143;
+    const DIAL_CIRCUMFERENCE = 2 * Math.PI * DIAL_RADIUS;
+    const MAX_TIMER_SECONDS = 5 * 60 * 60; // up to 5 hours!
+
+    dialProgress.style.strokeDasharray = String(DIAL_CIRCUMFERENCE);
+    dialProgress.style.strokeDashoffset = String(DIAL_CIRCUMFERENCE);
+
+    const ICON_CLOCK_SVG = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 2h6"></path><path d="M19 5l1.5 1.5"></path></svg>`;
+    const ICON_PAUSE_SVG = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg>`;
+    const ICON_DONE_SVG = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>`;
+
+    let timerRemaining = 0; // seconds
+    let timerRunning = false;
+    let timerFinished = false;
+    let timerEndTime = null;
+    let timerInterval = null;
+    let isDraggingDial = false;
+    let lastDragAngle = null; // 0..2*PI for multi-hour wrap-around
+    let dragTotalMinutes = 0;
+
+    function formatTimer(sec) {
+      const clamped = Math.max(0, Math.ceil(sec));
+      const h = Math.floor(clamped / 3600);
+      const m = Math.floor((clamped % 3600) / 60);
+      const sPart = clamped % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, "0")}:${String(sPart).padStart(2, "0")}`;
+      }
+      return `${String(m).padStart(2, "0")}:${String(sPart).padStart(2, "0")}`;
+    }
+
+    let sharedAudioCtx = null;
+    let alarmRepeatInterval = null;
+
+    function unlockTimerAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === "suspended") {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        // Play a tiny 1-sample silent buffer so iOS/Android unlocks audio output
+        const buf = sharedAudioCtx.createBuffer(1, 1, 22050);
+        const src = sharedAudioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(sharedAudioCtx.destination);
+        src.start(0);
+        return sharedAudioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playSingleAlarmBurst() {
+      try {
+        const ctx = unlockTimerAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Loud crisp kitchen-timer double-beep pattern
+        const notes = [
+          { t: 0.0, f: 980, d: 0.14 },
+          { t: 0.18, f: 1320, d: 0.14 },
+          { t: 0.36, f: 980, d: 0.14 },
+          { t: 0.54, f: 1320, d: 0.22 }
+        ];
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.linearRampToValueAtTime(0.65, now + n.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+      } catch (err) {}
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate([260, 110, 260, 110, 420]);
+        } catch (err) {}
+      }
+    }
+
+    function stopAlarmLoop() {
+      if (alarmRepeatInterval) {
+        clearInterval(alarmRepeatInterval);
+        alarmRepeatInterval = null;
+      }
+    }
+
+    function playTimerChime() {
+      stopAlarmLoop();
+      playSingleAlarmBurst();
+      alarmRepeatInterval = setInterval(() => {
+        if (!timerFinished) {
+          stopAlarmLoop();
+          return;
+        }
+        playSingleAlarmBurst();
+      }, 1500);
+    }
+
+    function updateFloatingTimer() {
+      const shouldShow = (timerRunning || timerFinished) && activeView !== "timer";
+      floatingTimerPill.classList.toggle("visible", shouldShow);
+      floatingTimerPill.classList.toggle("finished", timerFinished);
+      floatingTimerText.textContent = timerFinished ? "נגמר!" : formatTimer(timerRemaining);
+      sidebarTimerBadge.textContent = timerFinished ? "!" : formatTimer(timerRemaining);
+      sidebarTimerBadge.classList.toggle("highlight", timerRunning || timerFinished);
+    }
+
+    function renderTimerUi() {
+      // Dial arc shows progress within the current hour (full circle when exact hour > 0)
+      const secInHour = timerRemaining % 3600;
+      const ratio =
+        timerRemaining > 0 && secInHour === 0 ? 1 : secInHour / 3600;
+      const offset = DIAL_CIRCUMFERENCE * (1 - ratio);
+      dialProgress.style.strokeDashoffset = String(offset);
+      dialProgress.classList.toggle("running", timerRunning);
+      dialProgress.classList.toggle("finished", timerFinished);
+
+      const angle = ratio * 2 * Math.PI - Math.PI / 2;
+      const knobX = DIAL_CENTER + DIAL_RADIUS * Math.cos(angle);
+      const knobY = DIAL_CENTER + DIAL_RADIUS * Math.sin(angle);
+      dialKnob.style.left = `${knobX}px`;
+      dialKnob.style.top = `${knobY}px`;
+      dialKnob.style.transform = `rotate(${ratio * 360}deg)`;
+      dialKnob.setAttribute("aria-valuenow", String(Math.round(timerRemaining / 60)));
+
+      dialPowerBtn.classList.toggle("running", timerRunning);
+      dialPowerBtn.classList.toggle("finished", timerFinished);
+      if (timerFinished) {
+        dialPowerBtn.innerHTML = ICON_DONE_SVG;
+      } else if (timerRunning) {
+        dialPowerBtn.innerHTML = ICON_PAUSE_SVG;
+      } else {
+        dialPowerBtn.innerHTML = ICON_CLOCK_SVG;
+      }
+
+      timerDisplay.textContent = formatTimer(timerRemaining);
+      timerStatusText.classList.toggle("running", timerRunning);
+      timerStatusText.classList.toggle("finished", timerFinished);
+
+      const hours = Math.floor(timerRemaining / 3600);
+      const mins = Math.floor((timerRemaining % 3600) / 60);
+
+      if (timerFinished) {
+        timerStatusText.textContent = "הזמן נגמר! לחץ על העיגול לאיפוס";
+      } else if (timerRunning) {
+        timerStatusText.textContent = "סופר לאחור... לחץ באמצע להשהיה";
+      } else if (timerRemaining > 0) {
+        const label =
+          hours > 0
+            ? `${hours} ש׳ ו-${mins} דק׳`
+            : `${mins} דק׳`;
+        timerStatusText.textContent = `${label} · לחץ על השעון באמצע כדי להתחיל`;
+      } else {
+        timerStatusText.textContent = "גרור לסיבוב מלא כדי להוסיף שעה, או לחץ על כמה כפתורים";
+      }
+
+      updateFloatingTimer();
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      if (timerRemaining <= 0) {
+        showToast("קבע זמן בחוגה או בכפתורים קודם");
+        return;
+      }
+      unlockTimerAudio();
+      stopAlarmLoop();
+      timerFinished = false;
+      timerRunning = true;
+      timerEndTime = Date.now() + timerRemaining * 1000;
+      stopTimerInterval();
+      timerInterval = setInterval(() => {
+        const left = (timerEndTime - Date.now()) / 1000;
+        if (left <= 0) {
+          timerRemaining = 0;
+          timerRunning = false;
+          timerFinished = true;
+          stopTimerInterval();
+          playTimerChime();
+          showToast("⏱ הזמן נגמר!");
+        } else {
+          timerRemaining = left;
+        }
+        renderTimerUi();
+      }, 250);
+      renderTimerUi();
+    }
+
+    function pauseTimer() {
+      if (!timerRunning) return;
+      timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000);
+      timerRunning = false;
+      stopTimerInterval();
+      renderTimerUi();
+    }
+
+    function resetTimer() {
+      stopTimerInterval();
+      stopAlarmLoop();
+      timerRunning = false;
+      timerFinished = false;
+      timerRemaining = 0;
+      lastDragAngle = null;
+      renderTimerUi();
+    }
+
+    function addTimerMinutes(mins) {
+      stopAlarmLoop();
+      timerFinished = false;
+      const deltaSec = mins * 60;
+      timerRemaining = Math.max(0, Math.min(MAX_TIMER_SECONDS, timerRemaining + deltaSec));
+      if (timerRunning && timerEndTime) {
+        timerEndTime = Math.min(Date.now() + MAX_TIMER_SECONDS * 1000, timerEndTime + deltaSec * 1000);
+      }
+      renderTimerUi();
+    }
+
+    function getAngleFromPointer(clientX, clientY) {
+      const rect = dialStage.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let angle = Math.atan2(clientY - cy, clientX - cx) + Math.PI / 2;
+      if (angle < 0) angle += 2 * Math.PI;
+      return angle; // 0 (top) .. 2*PI clockwise
+    }
+
+    function updateDialFromPointer(clientX, clientY, isInitialTap = false) {
+      const angle = getAngleFromPointer(clientX, clientY);
+      const minsInTurn = (angle / (2 * Math.PI)) * 60;
+
+      if (isInitialTap || lastDragAngle === null) {
+        // Keep current hour when tapping directly on the dial
+        const currentHours = Math.floor(timerRemaining / 3600);
+        const snappedMin = Math.round(minsInTurn);
+        stopTimerInterval();
+        timerRunning = false;
+        timerFinished = false;
+        timerRemaining = Math.min(
+          MAX_TIMER_SECONDS,
+          currentHours * 3600 + snappedMin * 60
+        );
+        dragTotalMinutes = timerRemaining / 60;
+      } else {
+        // Continuous multi-hour wrapping when dragging across 12 o'clock (0)
+        let delta = angle - lastDragAngle;
+        if (delta > Math.PI) delta -= 2 * Math.PI;
+        if (delta < -Math.PI) delta += 2 * Math.PI;
+        const deltaMinutes = (delta / (2 * Math.PI)) * 60;
+        dragTotalMinutes = Math.max(0, Math.min(MAX_TIMER_SECONDS / 60, dragTotalMinutes + deltaMinutes));
+        stopTimerInterval();
+        timerRunning = false;
+        timerFinished = false;
+        timerRemaining = Math.round(dragTotalMinutes) * 60;
+      }
+
+      lastDragAngle = angle;
+      renderTimerUi();
+    }
+
+    dialKnob.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      isDraggingDial = true;
+      lastDragAngle = getAngleFromPointer(e.clientX, e.clientY);
+      dragTotalMinutes = timerRemaining / 60;
+      dialKnob.setPointerCapture(e.pointerId);
+    });
+
+    dialKnob.addEventListener("pointermove", (e) => {
+      if (!isDraggingDial) return;
+      updateDialFromPointer(e.clientX, e.clientY, false);
+    });
+
+    dialKnob.addEventListener("pointerup", () => {
+      isDraggingDial = false;
+      lastDragAngle = null;
+    });
+
+    dialStage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("#dialPowerBtn") || e.target.closest("#dialKnob")) return;
+      isDraggingDial = true;
+      updateDialFromPointer(e.clientX, e.clientY, true);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDraggingDial) return;
+      updateDialFromPointer(e.clientX, e.clientY, false);
+    });
+
+    window.addEventListener("pointerup", () => {
+      isDraggingDial = false;
+      lastDragAngle = null;
+    });
+
+    dialKnob.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        addTimerMinutes(1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        addTimerMinutes(-1);
+      }
+    });
+
+    dialPowerBtn.addEventListener("click", () => {
+      if (timerFinished) {
+        resetTimer();
+      } else if (timerRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    });
+
+    timerTestSoundBtn.addEventListener("click", () => {
+      unlockTimerAudio();
+      playSingleAlarmBurst();
+      showToast("🔊 אם לא שומעים — בדוק שעוצמת המדיה פתוחה");
+    });
+
+    timerResetBtn.addEventListener("click", resetTimer);
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const mins = Number(chip.getAttribute("data-minutes") || 0);
+        addTimerMinutes(mins);
+      });
+    });
+
+    navTimerBtn.addEventListener("click", () => {
+      activeView = "timer";
+      closeSidebar();
+      renderApp();
+    });
+
+    bottomTimerBtn.addEventListener("click", () => {
+      activeView = "timer";
+      renderApp();
+    });
+
+    floatingTimerPill.addEventListener("click", () => {
+      activeView = "timer";
+      renderApp();
+    });
+
+    window.__timerReady = true;
+    renderTimerUi();
 
         // Register Service Worker for Android PWA offline install (only when hosted on https)
     if ("serviceWorker" in navigator && window.location.protocol === "https:") {
